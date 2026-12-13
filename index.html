@@ -316,6 +316,21 @@
   @keyframes flapL { from { transform: rotate(0); } to { transform: rotate(38deg); } }
   @keyframes flapR { from { transform: rotate(0); } to { transform: rotate(-38deg); } }
 
+  /* BioForge — beaver thumps its tail on the plank and chomps */
+  .beaver .plank { fill: #C98A4B; }
+  .beaver .btail { transform-origin: 0% 50%; }
+  .beaver .bbody { transform-origin: 50% 100%; }
+  .beaver .teeth { transform-origin: 50% 0%; }
+  .app:is(:hover, :focus-within) .beaver .btail { animation: thump .5s ease-in infinite; }
+  .app:is(:hover, :focus-within) .beaver .bbody { animation: bob .25s ease-in-out infinite alternate; }
+  .app:is(:hover, :focus-within) .beaver .teeth { animation: chomp .25s steps(2) infinite; }
+  @keyframes thump {
+    0%, 100% { transform: rotate(0); }
+    40%      { transform: rotate(-38deg); }
+    55%      { transform: rotate(4deg); }
+  }
+  @keyframes chomp { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
+
   @media (max-width: 520px) {
     .trigger { gap: 12px; }
     .icon { width: 36px; height: 36px; border-radius: 10px; }
@@ -430,7 +445,7 @@
          matter. Apps sharing a code unlock together.
    icon: one of the names in ICONS below
    pet:  one of the names in PETS below
-         (cat, owl, bunny, frog, fox, turtle, penguin)
+         (cat, owl, bunny, frog, fox, turtle, penguin, beaver)
    note: optional small extra line
    ========================================================= */
 const APPS = [
@@ -438,9 +453,10 @@ const APPS = [
   { name: "Math Atlas",    desc: "Collection of questions for Math",                            href: "math_atlas",       hue: 155, code: "EULER",   icon: "sigma",      pet: "owl"     },
   { name: "Atom Map",      desc: "The ultimate mind map for chemistry",                         href: "ult_mind_map",     hue: 174, code: "ORBITAL", icon: "atom",       pet: "bunny"   },
   { name: "OrgoLab",       desc: "Build compounds, learn the IUPAC rules and test your naming", href: "orgolab",          hue: 38,  code: "CARBON",  icon: "benzene",    pet: "frog"    },
-  { name: "QuestaBase",    desc: "Olympiad problems from IMO, IPhO, IChO, INMO and more",       href: "questabase",       hue: 275, code: "LEMMA",   icon: "medal",      pet: "fox"     },
-  { name: "BiomeForge 2D", desc: "Open world explorer, mapped out in 2D",                       href: "biomeforge_2d",    hue: 95,  code: "TERRA",   icon: "map",        pet: "turtle"  },
-  { name: "BiomeForge 3D", desc: "Open world explorer, step inside in 3D",                      href: "biomeforge_3d",    hue: 205, code: "TERRA",   icon: "cube",       pet: "penguin" },
+  { name: "QuestaBase",    desc: "Olympiad problems from IMO, IPhO, IChO, INMO and more",       href: "questa_base",      hue: 275, code: "LEMMA",   icon: "medal",      pet: "fox"     },
+  { name: "BioVoyage 2D",  desc: "Open world explorer, mapped out in 2D",                       href: "biomeforge_2d",    hue: 95,  code: "TERRA",   icon: "map",        pet: "turtle"  },
+  { name: "BioVoyage 3D",  desc: "Open world explorer, step inside in 3D",                      href: "biomeforge_3d",    hue: 205, code: "TERRA",   icon: "cube",       pet: "penguin" },
+  { name: "BioForge",      desc: "Build and design the worlds you explore in BioVoyage",        href: "bioforge",         hue: 330, code: "GENESIS", icon: "hammer",     pet: "beaver"  },
   // { name: "New app", desc: "What it does.", href: "new-app/", hue: 330, code: "SECRET", icon: "sigma", pet: "cat" },
 ];
 
@@ -452,7 +468,8 @@ const ICONS = {
   benzene:    `<path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z"/><circle cx="12" cy="12" r="4"/>`,
   medal:      `<path d="M8 3 L12 9.5 L16 3"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.5 V17.5 M10.8 13.5 L12 12.5"/>`,
   map:        `<path d="M3 6 L9 4 L15 6 L21 4 V18 L15 20 L9 18 L3 20 Z"/><path d="M9 4 V18 M15 6 V20"/>`,
-  cube:       `<path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z"/><path d="M4 7.5 L12 12 L20 7.5 M12 12 V21"/>`
+  cube:       `<path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z"/><path d="M4 7.5 L12 12 L20 7.5 M12 12 V21"/>`,
+  hammer:     `<path d="M13 4.5 L19.5 11 L17 13.5 L10.5 7 Z"/><path d="M12.3 8.8 L4 17.1 L6.9 20 L15.2 11.7"/><path d="M15 3 L13 4.5"/>`
 };
 
 /* ---------- Pets (48 × 48) ---------- */
@@ -517,6 +534,18 @@ const PETS = {
       <circle class="e" cx="20.4" cy="19.2" r="1.1"/><circle class="e" cx="27.6" cy="19.2" r="1.1"/>
       <path class="y" d="M22 22 H26 L24 25 Z"/>
       <path class="y" d="M18 41 H23 V43 H18 Z M25 41 H30 V43 H25 Z"/>
+    </g>`,
+  beaver: `<g class="beaver">
+      <rect class="plank" x="7" y="42" width="34" height="3.2" rx="1"/>
+      <g class="btail"><ellipse class="d" cx="40" cy="37" rx="6.5" ry="3.4"/></g>
+      <g class="bbody">
+        <ellipse class="b" cx="23" cy="34" rx="11" ry="8.5"/>
+        <circle class="d" cx="16.5" cy="14" r="2.3"/><circle class="d" cx="29.5" cy="14" r="2.3"/>
+        <circle class="b" cx="23" cy="21" r="8.5"/>
+        <circle class="e" cx="20" cy="19.5" r="1.3"/><circle class="e" cx="26" cy="19.5" r="1.3"/>
+        <ellipse class="e" cx="23" cy="23.5" rx="1.7" ry="1.1"/>
+        <rect class="w teeth" x="21.5" y="25.2" width="3" height="3.2" rx=".6"/>
+      </g>
     </g>`
 };
 
