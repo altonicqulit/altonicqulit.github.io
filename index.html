@@ -6,14 +6,18 @@
 <title>Leveler</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --void: #000000;
     --ink: #E8ECFF;
     --mute: #8A93B8;
     --line: rgba(160, 175, 255, 0.14);
+    --term: #39FF88;
+    --term-dim: #2BA862;
+    --deny: #FF4D6A;
     --ease: cubic-bezier(.7, 0, .2, 1);
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { height: 100%; background: var(--void); }
@@ -30,49 +34,135 @@
   main {
     position: relative; z-index: 3;
     max-width: 1100px; margin: 0 auto;
-    padding: max(12vh, 72px) clamp(20px, 5vw, 48px) 64px;
-    padding-top: calc(max(12vh, 72px) + env(safe-area-inset-top, 0px));
+    padding: max(10vh, 64px) clamp(16px, 5vw, 48px) 64px;
+    padding-top: calc(max(10vh, 64px) + env(safe-area-inset-top, 0px));
     padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     min-height: 100vh; display: flex; flex-direction: column;
   }
   h1 {
+    position: relative;
     font-family: Unbounded, sans-serif; font-weight: 700;
     font-size: clamp(44px, 11vw, 132px); line-height: .95; letter-spacing: -.03em;
-    background: linear-gradient(100deg, #FFFFFF 20%, #A9C4FF 55%, #C79BFF 90%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    color: #EFFFF5;
+    text-shadow: 0 0 26px rgba(57, 255, 136, .35);
+  }
+  /* occasional glitch slice on the title */
+  h1::before, h1::after {
+    content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  }
+  h1::before { color: var(--term); animation: glitchA 7s steps(1) infinite 2s; }
+  h1::after  { color: var(--deny); animation: glitchB 7s steps(1) infinite 2s; }
+  @keyframes glitchA {
+    0%, 92%, 100% { opacity: 0; transform: none; clip-path: none; }
+    93% { opacity: .8; transform: translate(-4px, 1px); clip-path: inset(10% 0 60% 0); }
+    95% { opacity: .8; transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); }
+    97% { opacity: 0; }
+  }
+  @keyframes glitchB {
+    0%, 92%, 100% { opacity: 0; transform: none; clip-path: none; }
+    94% { opacity: .7; transform: translate(4px, 0); clip-path: inset(35% 0 40% 0); }
+    96% { opacity: .7; transform: translate(-3px, 1px); clip-path: inset(70% 0 5% 0); }
+    98% { opacity: 0; }
   }
   .sub {
-    margin-top: 20px; max-width: 46ch;
+    margin-top: 18px; max-width: 46ch;
     color: var(--mute); font-size: clamp(15px, 1.6vw, 18px); line-height: 1.6;
     opacity: 0; animation: fadeIn 1s .9s forwards;
   }
   @keyframes fadeIn { to { opacity: 1; } }
 
-  /* ---------- App rows ---------- */
-  .apps { list-style: none; margin-top: clamp(48px, 9vh, 96px); border-bottom: 1px solid var(--line); }
+  /* ---------- Terminal ---------- */
+  .term {
+    position: relative; max-width: 780px; margin-top: clamp(32px, 6vh, 56px);
+    font-family: var(--mono); color: var(--term);
+    background: #020805;
+    border: 1px solid rgba(57, 255, 136, .32);
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(57, 255, 136, .05), 0 0 40px rgba(57, 255, 136, .08);
+    opacity: 0; animation: fadeIn .6s .4s forwards;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  /* scanlines + soft flicker */
+  .term::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(57, 255, 136, .045) 0 1px, transparent 1px 3px);
+    animation: flicker 5s infinite;
+  }
+  @keyframes flicker { 0%, 100% { opacity: 1; } 48% { opacity: .85; } 50% { opacity: 1; } 51% { opacity: .7; } 52% { opacity: 1; } }
+
+  .term-bar {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 14px; font-size: 12px; color: var(--term-dim);
+    border-bottom: 1px solid rgba(57, 255, 136, .18);
+    background: rgba(57, 255, 136, .04);
+  }
+  .term-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(57, 255, 136, .35); }
+  .term-bar i:nth-child(1) { background: rgba(255, 77, 106, .55); }
+  .term-bar i:nth-child(2) { background: rgba(255, 197, 107, .55); }
+  .term-bar span { margin-left: 8px; }
+
+  .log {
+    padding: 14px 16px 4px; font-size: 13px; line-height: 1.7;
+    max-height: 220px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(57,255,136,.3) transparent;
+  }
+  .log p { white-space: pre-wrap; word-break: break-word; }
+  .log .dim  { color: var(--term-dim); }
+  .log .ok   { color: var(--term); text-shadow: 0 0 10px rgba(57, 255, 136, .6); font-weight: 600; }
+  .log .bad  { color: var(--deny); text-shadow: 0 0 10px rgba(255, 77, 106, .6); font-weight: 600; }
+  .log .echo { color: #BFFFD8; }
+
+  .prompt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px 16px; font-size: 16px;
+  }
+  .prompt label { color: var(--term-dim); white-space: nowrap; }
+  .prompt input {
+    flex: 1; min-width: 0; background: none; border: none; outline: none;
+    font: inherit; font-size: 16px; color: var(--term); letter-spacing: .18em; text-transform: uppercase;
+    caret-color: var(--term); text-shadow: 0 0 8px rgba(57, 255, 136, .5);
+  }
+  .prompt input::placeholder { color: rgba(57, 255, 136, .3); letter-spacing: .1em; text-transform: none; }
+  .term:focus-within { border-color: rgba(57, 255, 136, .6); box-shadow: 0 0 0 1px rgba(57, 255, 136, .15), 0 0 50px rgba(57, 255, 136, .14); }
+
+  .term.denied { border-color: var(--deny); box-shadow: 0 0 40px rgba(255, 77, 106, .25); animation: termShake .45s; }
+  @keyframes termShake {
+    10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); }
+  }
+  .term.granted { border-color: var(--term); box-shadow: 0 0 60px rgba(57, 255, 136, .3); }
+
+  /* ---------- Unlocked apps ---------- */
+  .unlocked-head {
+    max-width: 780px; margin-top: 40px; margin-bottom: 10px;
+    font-family: var(--mono); font-size: 13px; color: var(--term-dim);
+  }
+  .empty { max-width: 780px; font-family: var(--mono); font-size: 13px; color: rgba(138, 147, 184, .7); padding: 14px 0; border-top: 1px dashed var(--line); }
+
+  .apps { list-style: none; max-width: 780px; }
+  .apps:not(:empty) { border-bottom: 1px solid var(--line); }
   .app {
     --h: 200;
     position: relative;
-    padding: clamp(22px, 3.5vw, 36px) clamp(8px, 2vw, 20px);
     border-top: 1px solid var(--line);
     overflow: hidden;
-    clip-path: inset(0 100% 0 0);
-    animation: wipe 1.1s var(--ease) forwards;
     transition: opacity .5s var(--ease), filter .5s var(--ease), transform .6s var(--ease);
     transform-origin: center;
   }
+  .app.fresh { clip-path: inset(0 100% 0 0); animation: wipe 1s var(--ease) forwards; }
   @keyframes wipe { to { clip-path: inset(0 0 0 0); } }
+  .app.fresh::before { animation: unlockFlash 1.6s ease-out; }
+  @keyframes unlockFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
   .trigger {
-    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px;
-    width: 100%; padding: 0; background: none; border: none;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+    width: 100%; padding: 14px 12px; background: none; border: none;
     color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none;
   }
 
   /* cursor spotlight */
   .app::before {
     content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), hsla(var(--h), 100%, 60%, .18), transparent 60%);
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), hsla(var(--h), 100%, 60%, .16), transparent 60%);
     transition: opacity .4s;
   }
   /* glowing scan line */
@@ -82,83 +172,170 @@
     box-shadow: 0 0 16px hsl(var(--h), 100%, 60%);
     transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease);
   }
-  .app:hover::before, .app:focus-within::before, .app.asking::before { opacity: 1; }
-  .app:hover::after, .app:focus-within::after, .app.asking::after { transform: scaleX(1); }
+  .app:is(:hover, :focus-within)::before { opacity: 1; }
+  .app:is(:hover, :focus-within)::after { transform: scaleX(1); }
   .app > * { position: relative; z-index: 1; }
+
+  /* icon tile */
+  .icon {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center;
+    color: hsl(var(--h), 90%, 72%);
+    background: hsla(var(--h), 80%, 50%, .08);
+    border: 1px solid hsla(var(--h), 80%, 60%, .3);
+    transition: background .4s, box-shadow .4s, border-color .4s;
+  }
+  .icon svg {
+    width: 22px; height: 22px; fill: none; stroke: currentColor;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .5s var(--ease);
+  }
+  .icon .fill { fill: currentColor; stroke: none; }
+  .app:is(:hover, :focus-within) .icon {
+    background: hsla(var(--h), 90%, 55%, .18);
+    border-color: hsla(var(--h), 90%, 65%, .7);
+    box-shadow: 0 0 18px hsla(var(--h), 100%, 60%, .45);
+  }
+  .app:is(:hover, :focus-within) .icon svg { transform: rotate(-12deg) scale(1.12); }
 
   .app-name {
     display: block;
-    font-family: Unbounded, sans-serif; font-weight: 300;
-    font-size: clamp(28px, 6.2vw, 76px); line-height: 1; letter-spacing: -.02em;
-    transition: transform .6s var(--ease), letter-spacing .6s var(--ease), color .4s, text-shadow .4s;
+    font-family: Unbounded, sans-serif; font-weight: 500;
+    font-size: clamp(18px, 2.6vw, 26px); line-height: 1.1; letter-spacing: -.01em;
+    transition: transform .5s var(--ease), color .4s, text-shadow .4s;
   }
-  .app:hover .app-name, .app:focus-within .app-name, .app.asking .app-name {
+  .app:is(:hover, :focus-within) .app-name {
     color: hsl(var(--h), 100%, 78%);
-    text-shadow: 0 0 24px hsla(var(--h), 100%, 60%, .7), 0 0 60px hsla(var(--h), 100%, 50%, .4);
-    transform: translateX(14px); letter-spacing: .01em;
+    text-shadow: 0 0 18px hsla(var(--h), 100%, 60%, .6);
+    transform: translateX(6px);
   }
-  .app-desc { display: block; margin-top: 12px; color: var(--mute); font-size: 15px; line-height: 1.5; max-width: 52ch; }
+  .app-desc { display: block; margin-top: 4px; color: var(--mute); font-size: 13.5px; line-height: 1.45; max-width: 52ch; }
   .app-note { color: hsl(var(--h), 70%, 70%); }
-  .lock {
-    display: inline-flex; align-items: center; gap: 6px; margin-left: 10px;
-    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  .badge {
+    display: inline-flex; align-items: center; margin-left: 8px;
+    font-family: var(--mono); font-size: 10.5px;
     color: hsl(var(--h), 80%, 72%); border: 1px solid hsla(var(--h), 80%, 60%, .4);
-    border-radius: 999px; padding: 3px 9px; vertical-align: 3px;
+    border-radius: 999px; padding: 1px 8px; vertical-align: 1px;
   }
 
-  .ring { width: clamp(44px, 6vw, 64px); height: auto; flex-shrink: 0; overflow: visible; }
-  .ring .orbit { fill: none; stroke: hsla(var(--h), 100%, 70%, .5); stroke-width: 1.2; stroke-dasharray: 3 6; transform-origin: center; animation: spin 14s linear infinite; }
-  .ring .core { fill: hsl(var(--h), 100%, 70%); transform-origin: center; transform: scale(.35); transition: transform .5s var(--ease), filter .5s; }
-  .app:hover .ring .orbit, .app:focus-within .ring .orbit, .app.asking .ring .orbit { animation-duration: 2.5s; stroke: hsl(var(--h), 100%, 72%); }
-  .app:hover .ring .core, .app:focus-within .ring .core, .app.asking .ring .core { transform: scale(1); filter: drop-shadow(0 0 8px hsl(var(--h), 100%, 60%)); }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .trigger:focus-visible { box-shadow: inset 0 0 0 2px hsl(var(--h), 100%, 70%); border-radius: 8px; }
 
-  .trigger:focus-visible { box-shadow: 0 0 0 2px hsl(var(--h), 100%, 70%); border-radius: 6px; }
+  /* ---------- Pets ---------- */
+  .pet { width: 52px; height: 52px; flex-shrink: 0; overflow: visible; animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  .pet * { transform-box: fill-box; }
+  .pet .b  { fill: hsl(var(--h), 70%, 72%); }
+  .pet .d  { fill: hsl(var(--h), 45%, 40%); }
+  .pet .e  { fill: #05060C; }
+  .pet .w  { fill: #F4F6FF; }
+  .pet .k  { fill: #FF8FB1; }
+  .pet .y  { fill: #FFC56B; }
+  .pet .sd { fill: none; stroke: hsl(var(--h), 45%, 40%); stroke-width: 3; stroke-linecap: round; }
+  @keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
+  .app:is(:hover, :focus-within) .pet { animation: none; }
 
-  /* ---------- Access code panel ---------- */
-  .codebox {
-    display: grid; grid-template-rows: 0fr; opacity: 0;
-    transition: grid-template-rows .5s var(--ease), opacity .35s var(--ease), margin-top .45s var(--ease);
-    margin-top: 0;
+  /* Kinetix — cat jumps, tail swishes */
+  .cat { transform-origin: 50% 100%; }
+  .cat .tail { transform-origin: 0% 100%; }
+  .app:is(:hover, :focus-within) .cat { animation: catJump .9s ease-in-out infinite; }
+  .app:is(:hover, :focus-within) .cat .tail { animation: swish .45s ease-in-out infinite alternate; }
+  @keyframes catJump {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    15%      { transform: translateY(0) scale(1.12, .86); }
+    45%      { transform: translateY(-13px) scale(.94, 1.07); }
+    72%      { transform: translateY(0) scale(1.1, .9); }
+    86%      { transform: translateY(0) scale(1, 1); }
   }
-  .app.asking .codebox { grid-template-rows: 1fr; opacity: 1; margin-top: 20px; }
-  .codebox > .inner { overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .code {
-    background: rgba(255, 255, 255, .05);
-    border: 1px solid hsla(var(--h), 90%, 62%, .45);
-    color: var(--ink); padding: 11px 15px; border-radius: 10px;
-    font: inherit; font-size: 15px; letter-spacing: .22em; text-transform: uppercase;
-    width: min(260px, 62vw);
+  @keyframes swish { from { transform: rotate(-18deg); } to { transform: rotate(16deg); } }
+
+  /* Math Atlas — owl tilts its head and blinks */
+  .owl { transform-origin: 50% 100%; }
+  .owl .lid { transform-origin: 50% 0%; transform: scaleY(0); }
+  .app:is(:hover, :focus-within) .owl { animation: tilt 1.6s ease-in-out infinite; }
+  .app:is(:hover, :focus-within) .owl .lid { animation: blink 1.6s ease-in-out infinite; }
+  @keyframes tilt {
+    0%, 100% { transform: rotate(0); }
+    25%      { transform: rotate(-15deg); }
+    55%      { transform: rotate(0); }
+    75%      { transform: rotate(11deg); }
   }
-  .code::placeholder { color: var(--mute); letter-spacing: .12em; opacity: .7; }
-  .code:focus { outline: none; border-color: hsl(var(--h), 100%, 70%); box-shadow: 0 0 0 3px hsla(var(--h), 100%, 60%, .22); }
-  .go {
-    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-    padding: 11px 20px; border-radius: 10px; border: none;
-    background: hsl(var(--h), 85%, 58%); color: #060810;
-    transition: filter .25s, transform .25s var(--ease);
+  @keyframes blink {
+    0%, 38%, 50%, 100% { transform: scaleY(0); }
+    44%                { transform: scaleY(1); }
   }
-  .go:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .err { flex-basis: 100%; font-size: 13px; color: #FF8AA0; opacity: 0; transition: opacity .3s; }
-  .codebox.bad .err { opacity: 1; }
-  .codebox.bad .code { border-color: #FF5C7A; animation: shake .5s; }
-  @keyframes shake {
-    10%, 90% { translate: -2px; } 20%, 80% { translate: 4px; }
-    30%, 50%, 70% { translate: -7px; } 40%, 60% { translate: 7px; }
+
+  /* Atom Map — bunny perks its ears and hops */
+  .bunny { transform-origin: 50% 100%; }
+  .bunny .ear-l, .bunny .ear-r { transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .bunny .ear-l { transform: rotate(-42deg); }
+  .bunny .ear-r { transform: rotate(42deg); }
+  .app:is(:hover, :focus-within) .bunny .ear-l,
+  .app:is(:hover, :focus-within) .bunny .ear-r { transform: rotate(0); }
+  .app:is(:hover, :focus-within) .bunny { animation: hop .7s ease-in-out .2s infinite; }
+  @keyframes hop {
+    0%, 100% { transform: translateY(0); }
+    40%      { transform: translateY(-8px); }
+    70%      { transform: translateY(0) scale(1.06, .94); }
+  }
+
+  /* OrgoLab — frog snaps the fly with its tongue */
+  .frog .tongue { fill: none; stroke: #FF8FB1; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 19; stroke-dashoffset: 19; }
+  .frog .fly { fill: #CFD6FF; animation: buzz .3s ease-in-out infinite alternate; }
+  .app:is(:hover, :focus-within) .frog .tongue { animation: lick 1.4s ease-in-out infinite; }
+  .app:is(:hover, :focus-within) .frog .fly { animation: buzz .3s ease-in-out infinite alternate, caught 1.4s steps(1) infinite; }
+  @keyframes lick {
+    0%, 15%   { stroke-dashoffset: 19; }
+    28%, 36%  { stroke-dashoffset: 0; }
+    52%, 100% { stroke-dashoffset: 19; }
+  }
+  @keyframes buzz { from { transform: translate(-1px, 1px); } to { transform: translate(1px, -1.5px); } }
+  @keyframes caught { 0% { opacity: 1; } 28% { opacity: 0; } 92% { opacity: 1; } }
+
+  /* QuestaBase — fox wags its tail and bobs */
+  .fox { transform-origin: 50% 100%; }
+  .fox .ftail { transform-origin: 0% 50%; }
+  .app:is(:hover, :focus-within) .fox .ftail { animation: wag .22s ease-in-out infinite alternate; }
+  .app:is(:hover, :focus-within) .fox { animation: bob .44s ease-in-out infinite alternate; }
+  @keyframes wag { from { transform: rotate(-24deg); } to { transform: rotate(20deg); } }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+
+  /* BiomeForge 2D — turtle pokes its head out and paddles */
+  .turtle .thead { transform: translateX(-7px); transition: transform .45s var(--ease); }
+  .turtle .leg { transform-origin: 50% 0%; }
+  .app:is(:hover, :focus-within) .turtle .thead { transform: translateX(0); }
+  .app:is(:hover, :focus-within) .turtle .leg { animation: paddle .5s ease-in-out infinite alternate; }
+  .app:is(:hover, :focus-within) .turtle .leg:nth-child(2) { animation-delay: -.25s; }
+  @keyframes paddle { from { transform: rotate(-25deg); } to { transform: rotate(25deg); } }
+
+  /* BiomeForge 3D — penguin waddles and flaps */
+  .peng { transform-origin: 50% 100%; }
+  .peng .flip-l, .peng .flip-r { transform-origin: 50% 0%; }
+  .app:is(:hover, :focus-within) .peng { animation: waddle .5s ease-in-out infinite alternate; }
+  .app:is(:hover, :focus-within) .peng .flip-l { animation: flapL .25s ease-in-out infinite alternate; }
+  .app:is(:hover, :focus-within) .peng .flip-r { animation: flapR .25s ease-in-out infinite alternate; }
+  @keyframes waddle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  @keyframes flapL { from { transform: rotate(0); } to { transform: rotate(38deg); } }
+  @keyframes flapR { from { transform: rotate(0); } to { transform: rotate(-38deg); } }
+
+  @media (max-width: 520px) {
+    .trigger { gap: 12px; }
+    .icon { width: 36px; height: 36px; border-radius: 10px; }
+    .icon svg { width: 20px; height: 20px; }
+    .pet { width: 44px; height: 44px; }
+    .log { font-size: 12px; }
   }
 
   /* ---------- Launch: crumple into a ball, then the portal ---------- */
   body.launching .app:not(.crumpling) { opacity: 0; filter: blur(10px); transform: translateX(-60px) scale(.96); }
-  body.launching h1, body.launching .sub, body.launching footer { opacity: 0; filter: blur(8px); transition: all .5s var(--ease); }
+  body.launching h1, body.launching .sub, body.launching .term, body.launching .unlocked-head, body.launching footer {
+    opacity: 0; filter: blur(8px); transition: all .5s var(--ease);
+  }
 
   .app.crumpling {
     z-index: 5; border-color: transparent;
     background: radial-gradient(circle at 50% 50%, hsla(var(--h), 100%, 70%, .3), transparent 70%);
     animation: crumple .95s cubic-bezier(.6, .02, .3, 1) forwards;
   }
-  .app.crumpling .trigger, .app.crumpling .codebox {
-    opacity: 0; filter: blur(5px); transition: opacity .4s, filter .4s;
-  }
+  .app.crumpling .trigger { opacity: 0; filter: blur(5px); transition: opacity .4s, filter .4s; }
   @keyframes crumple {
     0%   { transform: translate(0, 0) scale(1, 1) rotate(0deg); border-radius: 4px; }
     16%  { transform: translate(calc(var(--tx) * .04), calc(var(--ty) * .04)) scale(.97, .8) rotate(-1.5deg); border-radius: 14px; }
@@ -209,8 +386,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .app { clip-path: none; }
-    .sub { opacity: 1; }
+    .app.fresh { clip-path: none; }
+    .sub, .term { opacity: 1; }
   }
 </style>
 </head>
@@ -218,11 +395,22 @@
 
 <main>
   <h1 id="title" data-text="Leveler">Leveler</h1>
-  <p class="sub">Different apps to help with JEE prep and more. Each one needs its access code.</p>
+  <p class="sub">Different apps to help with JEE prep and more. Enter an access code to unlock an app.</p>
 
+  <section class="term" id="term" aria-label="Access terminal">
+    <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>leveler://access</span></div>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <form class="prompt" id="prompt" autocomplete="off">
+      <label for="cmd">root@leveler:~$</label>
+      <input id="cmd" type="text" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="enter access code">
+    </form>
+  </section>
+
+  <p class="unlocked-head" id="unlockedHead">// unlocked apps</p>
+  <p class="empty" id="empty">Nothing unlocked yet. Enter a code in the terminal.</p>
   <ul class="apps" id="apps"></ul>
 
-  <footer>Apps update here automatically. If something looks out of date, refresh the page.</footer>
+  <footer>Unlocked apps stay unlocked on this device. Type <b>lock</b> in the terminal to hide them again.</footer>
 </main>
 
 <div class="ball" id="ball" aria-hidden="true"></div>
@@ -238,52 +426,172 @@
    hue:  glow colour, 0–360
          (0 red, 38 amber, 95 lime, 155 emerald, 174 turquoise,
           205 sky blue, 275 violet, 330 pink)
-   code: the access code someone must type to get in.
-         Case and spaces don't matter.
+   code: the access code that unlocks it. Case and spaces don't
+         matter. Apps sharing a code unlock together.
+   icon: one of the names in ICONS below
+   pet:  one of the names in PETS below
+         (cat, owl, bunny, frog, fox, turtle, penguin)
    note: optional small extra line
    ========================================================= */
 const APPS = [
-  { name: "Kinetix",       desc: "Problems from Physics Tutorials and other places",            href: "phy_problem_book", hue: 358, code: "IMPULSE" },
-  { name: "Math Atlas",    desc: "Collection of questions for Math",                            href: "math_atlas",       hue: 155, code: "EULER"   },
-  { name: "Atom Map",      desc: "The ultimate mind map for chemistry",                         href: "ult_mind_map",     hue: 174, code: "ORBITAL" },
-  { name: "OrgoLab",       desc: "Build compounds, learn the IUPAC rules and test your naming", href: "orgolab",          hue: 38,  code: "CARBON"  },
-  { name: "QuestaBase",    desc: "Olympiad problems from IMO, IPhO, IChO, INMO and more",       href: "questabase",       hue: 275, code: "LEMMA"   },
-  { name: "BiomeForge 2D", desc: "Open world explorer, mapped out in 2D",                       href: "biomeforge_2d",    hue: 95,  code: "TERRA"   },
-  { name: "BiomeForge 3D", desc: "Open world explorer, step inside in 3D",                      href: "biomeforge_3d",    hue: 205, code: "TERRA"   },
-  // { name: "New app", desc: "What it does.", href: "new-app/", hue: 330, code: "SECRET" },
+  { name: "Kinetix",       desc: "Problems from Physics Tutorials and other places",            href: "phy_problem_book", hue: 358, code: "IMPULSE", icon: "projectile", pet: "cat"     },
+  { name: "Math Atlas",    desc: "Collection of questions for Math",                            href: "math_atlas",       hue: 155, code: "EULER",   icon: "sigma",      pet: "owl"     },
+  { name: "Atom Map",      desc: "The ultimate mind map for chemistry",                         href: "ult_mind_map",     hue: 174, code: "ORBITAL", icon: "atom",       pet: "bunny"   },
+  { name: "OrgoLab",       desc: "Build compounds, learn the IUPAC rules and test your naming", href: "orgolab",          hue: 38,  code: "CARBON",  icon: "benzene",    pet: "frog"    },
+  { name: "QuestaBase",    desc: "Olympiad problems from IMO, IPhO, IChO, INMO and more",       href: "questabase",       hue: 275, code: "LEMMA",   icon: "medal",      pet: "fox"     },
+  { name: "BiomeForge 2D", desc: "Open world explorer, mapped out in 2D",                       href: "biomeforge_2d",    hue: 95,  code: "TERRA",   icon: "map",        pet: "turtle"  },
+  { name: "BiomeForge 3D", desc: "Open world explorer, step inside in 3D",                      href: "biomeforge_3d",    hue: 205, code: "TERRA",   icon: "cube",       pet: "penguin" },
+  // { name: "New app", desc: "What it does.", href: "new-app/", hue: 330, code: "SECRET", icon: "sigma", pet: "cat" },
 ];
+
+/* ---------- Icons (24 × 24, line style) ---------- */
+const ICONS = {
+  projectile: `<path d="M3 19 Q10 2 20 14"/><circle class="fill" cx="20" cy="14" r="2"/><path d="M3 21 H21"/>`,
+  sigma:      `<path d="M17 5 H7 L13 12 L7 19 H17"/>`,
+  atom:       `<ellipse cx="12" cy="12" rx="9.5" ry="3.6"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(-60 12 12)"/><circle class="fill" cx="12" cy="12" r="1.7"/>`,
+  benzene:    `<path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z"/><circle cx="12" cy="12" r="4"/>`,
+  medal:      `<path d="M8 3 L12 9.5 L16 3"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.5 V17.5 M10.8 13.5 L12 12.5"/>`,
+  map:        `<path d="M3 6 L9 4 L15 6 L21 4 V18 L15 20 L9 18 L3 20 Z"/><path d="M9 4 V18 M15 6 V20"/>`,
+  cube:       `<path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z"/><path d="M4 7.5 L12 12 L20 7.5 M12 12 V21"/>`
+};
+
+/* ---------- Pets (48 × 48) ---------- */
+const PETS = {
+  cat: `<g class="cat">
+      <path class="tail sd" d="M33 39 Q43 37 40 26"/>
+      <ellipse class="b" cx="24" cy="38" rx="11" ry="7.5"/>
+      <path class="b" d="M15.5 20 L16.5 9.5 L22 15 Z M32.5 20 L31.5 9.5 L26 15 Z"/>
+      <circle class="b" cx="24" cy="23" r="9"/>
+      <circle class="e" cx="20.5" cy="23" r="1.5"/><circle class="e" cx="27.5" cy="23" r="1.5"/>
+      <path class="k" d="M22.9 26 H25.1 L24 27.4 Z"/>
+    </g>`,
+  owl: `<g class="owl">
+      <path class="b" d="M14 19 L13 9 L19.5 14 Z M34 19 L35 9 L28.5 14 Z"/>
+      <ellipse class="b" cx="24" cy="29" rx="12" ry="14"/>
+      <ellipse cx="24" cy="35" rx="7" ry="7.5" fill="rgba(255,255,255,.28)"/>
+      <circle class="w" cx="19" cy="24" r="5"/><circle class="w" cx="29" cy="24" r="5"/>
+      <circle class="e" cx="19" cy="24" r="2.3"/><circle class="e" cx="29" cy="24" r="2.3"/>
+      <circle class="b lid" cx="19" cy="24" r="5.4"/><circle class="b lid" cx="29" cy="24" r="5.4"/>
+      <path class="y" d="M22.5 28 H25.5 L24 30.6 Z"/>
+      <path class="d" d="M18 42.5 H21.5 V44 H18 Z M26.5 42.5 H30 V44 H26.5 Z"/>
+    </g>`,
+  bunny: `<g class="bunny">
+      <ellipse class="b ear-l" cx="20" cy="12" rx="2.8" ry="8"/>
+      <ellipse class="b ear-r" cx="28" cy="12" rx="2.8" ry="8"/>
+      <circle class="w" cx="33.5" cy="38" r="3"/>
+      <ellipse class="b" cx="24" cy="37" rx="10" ry="8"/>
+      <circle class="b" cx="24" cy="25" r="8"/>
+      <circle class="e" cx="21" cy="24" r="1.4"/><circle class="e" cx="27" cy="24" r="1.4"/>
+      <circle class="k" cx="24" cy="27" r="1.1"/>
+    </g>`,
+  frog: `<g class="frog">
+      <circle class="fly" cx="44" cy="27" r="1.7"/>
+      <path class="tongue" d="M26 35 L43 28"/>
+      <ellipse class="b" cx="22" cy="35" rx="13" ry="9"/>
+      <circle class="b" cx="16" cy="26" r="5"/><circle class="b" cx="28" cy="26" r="5"/>
+      <circle class="w" cx="16" cy="26" r="3.2"/><circle class="w" cx="28" cy="26" r="3.2"/>
+      <circle class="e" cx="16.6" cy="26" r="1.6"/><circle class="e" cx="28.6" cy="26" r="1.6"/>
+      <path d="M15 34.5 Q22 38.5 29 34.5" fill="none" stroke="hsl(var(--h),45%,40%)" stroke-width="1.5" stroke-linecap="round"/>
+    </g>`,
+  fox: `<g class="fox">
+      <g class="ftail"><ellipse class="b" cx="38" cy="34" rx="7" ry="4"/><circle class="w" cx="44" cy="33.5" r="2.6"/></g>
+      <ellipse class="b" cx="24" cy="37" rx="11" ry="7"/>
+      <path class="b" d="M14 18 L24 31 L34 18 L31.5 10 L26.5 16 H21.5 L16.5 10 Z"/>
+      <path class="w" d="M18.5 23 L24 31 L29.5 23 Z" opacity=".9"/>
+      <circle class="e" cx="20.5" cy="20.5" r="1.4"/><circle class="e" cx="27.5" cy="20.5" r="1.4"/>
+      <circle class="e" cx="24" cy="30" r="1.2"/>
+    </g>`,
+  turtle: `<g class="turtle">
+      <g><ellipse class="b leg" cx="15" cy="38.5" rx="2.8" ry="3"/><ellipse class="b leg" cx="32" cy="38.5" rx="2.8" ry="3"/></g>
+      <g class="thead"><circle class="b" cx="38.5" cy="32" r="4.6"/><circle class="e" cx="40" cy="31" r="1"/></g>
+      <path class="d" d="M10.5 36 Q11.5 21 24 21 Q36.5 21 37.5 36 Z"/>
+      <path d="M17.5 35 L19.5 27 H28.5 L30.5 35 M19.5 27 L24 22.5 L28.5 27" fill="none" stroke="hsl(var(--h),70%,72%)" stroke-opacity=".55" stroke-width="1.3" stroke-linejoin="round"/>
+      <rect class="b" x="9.5" y="35" width="29" height="3" rx="1.5"/>
+    </g>`,
+  penguin: `<g class="peng">
+      <ellipse class="d flip-l" cx="12.8" cy="29" rx="3" ry="8"/>
+      <ellipse class="d flip-r" cx="35.2" cy="29" rx="3" ry="8"/>
+      <ellipse class="d" cx="24" cy="27" rx="11" ry="15"/>
+      <ellipse class="w" cx="24" cy="31" rx="7" ry="10"/>
+      <circle class="w" cx="20" cy="19" r="2.2"/><circle class="w" cx="28" cy="19" r="2.2"/>
+      <circle class="e" cx="20.4" cy="19.2" r="1.1"/><circle class="e" cx="27.6" cy="19.2" r="1.1"/>
+      <path class="y" d="M22 22 H26 L24 25 Z"/>
+      <path class="y" d="M18 41 H23 V43 H18 Z M25 41 H30 V43 H25 Z"/>
+    </g>`
+};
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tidy = s => (s || "").replace(/[\s-]/g, "").toUpperCase();
+const GLYPHS = "∑∫∞∂πλΔΩ01#$%&ABCDEFGHJKLMNPRSTUVXYZ";
 
-/* ---------- Build the list ---------- */
+/* ---------- Remember what this device has unlocked ---------- */
+const STORE = "leveler:unlocked";
+function loadUnlocked() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORE) || "[]")); } catch { return new Set(); }
+}
+function saveUnlocked() {
+  try { localStorage.setItem(STORE, JSON.stringify([...unlocked])); } catch {}
+}
+let unlocked = loadUnlocked();
+
+/* ---------- Text "decrypt" effect ---------- */
+function decrypt(el, text, speed = 3, delay = 8) {
+  if (reduce) { el.textContent = text; return; }
+  let frame = 0;
+  const total = text.length * speed + delay;
+  (function tick() {
+    let out = "";
+    for (let i = 0; i < text.length; i++) {
+      const lock = i * speed + delay;
+      out += (frame >= lock || text[i] === " ") ? text[i] : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    }
+    el.textContent = out;
+    if (++frame <= total) requestAnimationFrame(tick);
+  })();
+}
+
+/* ---------- Terminal log (lines type out one after another) ---------- */
+const log = document.getElementById("log");
+let queue = Promise.resolve();
+function say(text, cls = "") {
+  queue = queue.then(() => new Promise(done => {
+    const p = document.createElement("p");
+    if (cls) p.className = cls;
+    log.appendChild(p);
+    if (reduce) { p.textContent = text; log.scrollTop = log.scrollHeight; return done(); }
+    let i = 0;
+    (function type() {
+      p.textContent = text.slice(0, ++i);
+      log.scrollTop = log.scrollHeight;
+      i < text.length ? setTimeout(type, 9) : setTimeout(done, 60);
+    })();
+  }));
+  return queue;
+}
+
+/* ---------- Unlocked app rows ---------- */
 const list = document.getElementById("apps");
-APPS.forEach((app, i) => {
+const empty = document.getElementById("empty");
+
+function buildRow(app, fresh, delay) {
   const li = document.createElement("li");
-  li.className = "app";
+  li.className = "app" + (fresh ? " fresh" : "");
   li.style.setProperty("--h", app.hue);
-  li.style.animationDelay = (0.5 + i * 0.15) + "s";
+  if (fresh) li.style.animationDelay = delay + "s";
   li.innerHTML = `
-    <button class="trigger" type="button" aria-expanded="false">
+    <button class="trigger" type="button">
+      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[app.icon] || ICONS.sigma}</svg></span>
       <span>
         <span class="app-name"></span>
         <span class="app-desc"></span>
       </span>
-      <svg class="ring" viewBox="0 0 64 64" aria-hidden="true">
-        <circle class="orbit" cx="32" cy="32" r="28"/>
-        <circle class="core" cx="32" cy="32" r="9"/>
-      </svg>
-    </button>
-    <div class="codebox">
-      <div class="inner">
-        <input class="code" type="text" inputmode="text" autocomplete="off" spellcheck="false"
-               placeholder="access code" aria-label="Access code">
-        <button class="go" type="button">Enter</button>
-        <span class="err">That code isn't right. Try again.</span>
-      </div>
-    </div>`;
+      <svg class="pet" viewBox="0 0 48 48" aria-hidden="true">${PETS[app.pet] || PETS.cat}</svg>
+    </button>`;
 
-  li.querySelector(".app-name").textContent = app.name;
+  const nameEl = li.querySelector(".app-name");
+  nameEl.setAttribute("aria-label", app.name);
+  if (fresh) decrypt(nameEl, app.name, 4, 14 + delay * 60); else nameEl.textContent = app.name;
+
   const desc = li.querySelector(".app-desc");
   desc.textContent = app.desc;
   if (app.note) {
@@ -292,76 +600,118 @@ APPS.forEach((app, i) => {
     n.textContent = " " + app.note + ".";
     desc.appendChild(n);
   }
-  const lock = document.createElement("span");
-  lock.className = "lock";
-  lock.textContent = "code";
-  desc.appendChild(lock);
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.textContent = "unlocked";
+  desc.appendChild(badge);
 
-  const trigger = li.querySelector(".trigger");
-  const box     = li.querySelector(".codebox");
-  const input   = li.querySelector(".code");
-  const go      = li.querySelector(".go");
-
-  const open = () => {
-    document.querySelectorAll(".app.asking").forEach(o => {
-      if (o !== li) { o.classList.remove("asking"); o.querySelector(".trigger").setAttribute("aria-expanded", "false"); }
-    });
-    const was = li.classList.contains("asking");
-    li.classList.toggle("asking", !was);
-    trigger.setAttribute("aria-expanded", String(!was));
-    if (!was) setTimeout(() => input.focus(), 320);
-  };
-
-  const check = () => {
-    if (tidy(input.value) === tidy(app.code)) {
-      box.classList.remove("bad");
-      launch(app, li);
-    } else {
-      box.classList.remove("bad");
-      void box.offsetWidth;          // restart the shake
-      box.classList.add("bad");
-      input.select();
-    }
-  };
-
-  trigger.addEventListener("click", open);
-  go.addEventListener("click", check);
-  input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-  input.addEventListener("input", () => box.classList.remove("bad"));
-
+  li.querySelector(".trigger").addEventListener("click", () => launch(app, li));
   li.addEventListener("pointermove", e => {
     const r = li.getBoundingClientRect();
     li.style.setProperty("--mx", (e.clientX - r.left) + "px");
     li.style.setProperty("--my", (e.clientY - r.top) + "px");
   });
+  return li;
+}
 
-  list.appendChild(li);
+// fresh: the names that should animate in (others appear instantly)
+function render(fresh = new Set()) {
+  list.innerHTML = "";
+  let n = 0;
+  APPS.filter(a => unlocked.has(a.name)).forEach(app => {
+    const isFresh = fresh.has(app.name);
+    list.appendChild(buildRow(app, isFresh, isFresh ? n++ * 0.15 : 0));
+  });
+  empty.hidden = list.children.length > 0;
+}
+
+/* ---------- Commands ---------- */
+const term = document.getElementById("term");
+const form = document.getElementById("prompt");
+const input = document.getElementById("cmd");
+
+function pulse(cls) {
+  term.classList.remove("denied", "granted");
+  void term.offsetWidth;
+  term.classList.add(cls);
+  setTimeout(() => term.classList.remove(cls), cls === "denied" ? 600 : 1200);
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const raw = input.value.trim();
+  const v = tidy(raw);
+  input.value = "";
+  if (!v) return;
+
+  if (v === "HELP") {
+    say("$ help", "echo");
+    say("  <code>   unlock the app that matches the code", "dim");
+    say("  list     show what this device has unlocked", "dim");
+    say("  lock     hide all unlocked apps again", "dim");
+    say("  clear    clear this screen", "dim");
+    return;
+  }
+  if (v === "CLEAR") { queue = queue.then(() => { log.innerHTML = ""; }); return; }
+  if (v === "LIST") {
+    say("$ list", "echo");
+    const names = APPS.filter(a => unlocked.has(a.name)).map(a => a.name);
+    say(names.length ? "  " + names.join("\n  ") : "  nothing unlocked yet", "dim");
+    return;
+  }
+  if (v === "LOCK") {
+    say("$ lock", "echo");
+    unlocked.clear(); saveUnlocked(); render();
+    say("[ok] all apps locked on this device", "dim");
+    return;
+  }
+
+  say("$ " + "•".repeat(Math.min(raw.length, 16)), "echo");
+  const matches = APPS.filter(a => tidy(a.code) === v);
+
+  if (!matches.length) {
+    pulse("denied");
+    say("verifying key ...... failed", "dim");
+    say("[x] ACCESS DENIED", "bad");
+    return;
+  }
+
+  const newly = matches.filter(a => !unlocked.has(a.name));
+  say("verifying key ...... ok", "dim");
+  if (!newly.length) {
+    say("[i] already unlocked: " + matches.map(a => a.name).join(", "), "dim");
+    return;
+  }
+  newly.forEach(a => unlocked.add(a.name));
+  saveUnlocked();
+  pulse("granted");
+  say("[+] ACCESS GRANTED", "ok");
+  newly.forEach(a => say("    decrypting " + a.name + " ...... unlocked", "ok"));
+  queue = queue.then(() => {
+    render(new Set(newly.map(a => a.name)));
+    const first = [...list.children].find(li => li.classList.contains("fresh"));
+    if (first) first.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  });
 });
 
-/* ---------- Title decode effect ---------- */
-(function scramble() {
-  const el = document.getElementById("title");
-  const final = el.dataset.text;
-  el.setAttribute("aria-label", final);
-  if (reduce) return;
-  const glyphs = "∑∫∞∂πλΔΩ01ABCDEFGHJKLMNPRSTUVXYZ";
-  let frame = 0;
-  const total = final.length * 4 + 12;
-  (function tick() {
-    let out = "";
-    for (let i = 0; i < final.length; i++) {
-      const lock = i * 4 + 12;
-      out += (frame >= lock || final[i] === " ") ? final[i] : glyphs[Math.floor(Math.random() * glyphs.length)];
-    }
-    el.textContent = out;
-    if (++frame <= total) requestAnimationFrame(tick);
-  })();
+/* ---------- Boot ---------- */
+decrypt(document.getElementById("title"), document.getElementById("title").dataset.text, 4, 12);
+render();
+(async () => {
+  await new Promise(r => setTimeout(r, reduce ? 0 : 700));
+  say("leveler shell v2.6 initialised", "dim");
+  say("establishing encrypted link ........ ok", "dim");
+  const count = unlocked.size;
+  if (count) say(count + " app" + (count === 1 ? "" : "s") + " already unlocked on this device", "dim");
+  await say("awaiting access code. type help for commands.", "dim");
+  if (matchMedia("(pointer: fine)").matches) input.focus();   // skip on phones so the keyboard doesn't pop up
 })();
+term.addEventListener("click", () => input.focus());
 
 /* =========================================================
    LAUNCH
-   Correct code → the row crumples into a glowing ball at the
-   centre of the screen → the portal opens out of that ball.
+   Click an unlocked app → the row crumples into a glowing
+   ball at the centre → the portal opens out of that ball.
    ========================================================= */
 const portal = document.getElementById("portal");
 const portalName = document.getElementById("portalName");
@@ -369,10 +719,8 @@ const ball = document.getElementById("ball");
 
 function launch(app, li) {
   if (document.body.classList.contains("launching")) return;
-
   if (reduce) { location.href = app.href; return; }
 
-  // where the row has to travel to reach the middle of the screen
   const r = li.getBoundingClientRect();
   li.style.setProperty("--tx", (innerWidth / 2 - (r.left + r.width / 2)) + "px");
   li.style.setProperty("--ty", (innerHeight / 2 - (r.top + r.height / 2)) + "px");
@@ -384,11 +732,11 @@ function launch(app, li) {
   portalName.textContent = app.name;
 
   document.body.classList.add("launching");
-  li.classList.remove("asking");
+  li.classList.remove("fresh");
   li.classList.add("crumpling");
 
-  setTimeout(() => ball.classList.add("on"), 780);          // ball forms as the row finishes crumpling
-  setTimeout(() => portal.classList.add("on"), 1280);       // portal opens out of the ball
+  setTimeout(() => ball.classList.add("on"), 780);
+  setTimeout(() => portal.classList.add("on"), 1280);
   setTimeout(() => { location.href = app.href; }, 2350);
 }
 
@@ -399,15 +747,6 @@ addEventListener("pageshow", e => {
   document.querySelectorAll(".app.crumpling").forEach(el => el.classList.remove("crumpling"));
   portal.classList.remove("on");
   ball.classList.remove("on");
-});
-
-// Escape closes an open code panel
-addEventListener("keydown", e => {
-  if (e.key !== "Escape") return;
-  document.querySelectorAll(".app.asking").forEach(o => {
-    o.classList.remove("asking");
-    o.querySelector(".trigger").setAttribute("aria-expanded", "false");
-  });
 });
 </script>
 </body>
