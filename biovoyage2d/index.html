@@ -31,6 +31,8 @@ button.primary{background:var(--acc);color:#2b1a05;border-color:#c98d2a;font-wei
 #hud{position:fixed;left:12px;top:12px;z-index:5;pointer-events:none;display:none;flex-direction:column;gap:6px}
 #clock{position:fixed;right:12px;top:12px;z-index:5;display:none;pointer-events:none;text-align:right;font-family:'Silkscreen',monospace;font-size:13px;line-height:1.3;background:rgba(43,33,22,.88);border:3px solid var(--line);border-radius:12px;padding:8px 12px}
 .chip{background:rgba(43,33,22,.85);border:2px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12px}.chip b{color:#ffe2a8}
+#hearts{font-size:17px;letter-spacing:1px}#hearts .hf{color:#ff3b4a;text-shadow:0 0 6px rgba(255,40,60,.6)}#hearts .hh{color:#ff3b4a;opacity:.5}#hearts .he{color:#666}
+#hurt{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 40%,rgba(200,0,20,.75) 100%)}
 #prompt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:6;pointer-events:none;font-size:15px;padding:8px 16px;border-radius:12px;background:rgba(43,33,22,.92);border:2px solid var(--acc);display:none;white-space:nowrap}
 #prompt kbd{font-family:'Silkscreen',monospace;color:#2b1a05;background:var(--acc);border-radius:5px;padding:1px 7px;margin-right:8px;font-size:12px}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:7;pointer-events:none;max-width:min(560px,92vw);text-align:center;padding:9px 16px;border-radius:12px;background:rgba(43,33,22,.94);border:2px solid var(--line2);opacity:0;transition:opacity .25s}
@@ -50,6 +52,17 @@ button.primary{background:var(--acc);color:#2b1a05;border-color:#c98d2a;font-wei
 .blk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:11px;border-radius:9px;background:var(--panel2);border:2px solid var(--line)}
 .blk b{width:30px;height:30px;border-radius:5px;box-shadow:inset 0 -7px 0 rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.3)}
 .blk:hover{border-color:var(--acc)}
+#mapwrap{display:flex;gap:12px;align-items:flex-start;max-width:97vw}
+#mapwrap #mapc{max-width:min(68vw,86vh);max-height:min(68vw,86vh)}
+#lmk{width:300px;max-height:min(68vw,86vh);display:flex;flex-direction:column;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px}
+#lmk .lmh{display:flex;align-items:baseline;gap:8px}#lmk .lmh b{font-family:'Silkscreen',monospace;font-weight:400;font-size:13px}#lmk .lmh span{font-size:11px;opacity:.6;margin-left:auto}
+#lmkF{display:flex;flex-wrap:wrap;gap:4px}#lmkF button{padding:3px 8px;font-size:11.5px;border-radius:20px;border-width:1px}#lmkF button.on{border-color:var(--acc);color:var(--acc)}
+#lmkL{overflow:auto;display:flex;flex-direction:column;gap:3px;min-height:60px}
+.lm{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer;border:1px solid transparent}.lm:hover,.lm.hl{background:rgba(255,255,255,.07);border-color:var(--line2)}
+.lm i{font-style:normal;font-size:20px;width:26px;text-align:center}.lm div{flex:1;min-width:0}.lm b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lm small{font-size:11px;opacity:.65}
+.lm button{padding:4px 8px;font-size:11.5px;border-radius:7px}.lm button.en{border-color:var(--acc);color:var(--acc)}
+.lm.star b{color:#e9c8ff}
+@media (max-width:760px){#mapwrap{flex-direction:column;align-items:center}#mapwrap #mapc{max-width:92vw;max-height:52vh}#lmk{width:min(92vw,420px);max-height:34vh}}
 #mapov{background:rgba(5,8,9,.82);flex-direction:column;gap:10px}
 #mapc{max-width:min(92vw,86vh);max-height:min(92vw,86vh);border-radius:10px;border:3px solid var(--line);cursor:crosshair;image-rendering:pixelated}
 #touch{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
@@ -61,7 +74,8 @@ button.primary{background:var(--acc);color:#2b1a05;border-color:#c98d2a;font-wei
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="hud"><div class="chip" id="hudA"></div><div class="chip" id="hudB"></div></div>
+<div id="hud"><div class="chip" id="hudA"></div><div class="chip" id="hudB"></div><div class="chip" id="hearts" style="display:none"></div></div>
+<div id="hurt"></div>
 <div id="clock"></div>
 <div id="prompt"></div>
 <div id="toast"></div>
@@ -87,7 +101,9 @@ button.primary{background:var(--acc);color:#2b1a05;border-color:#c98d2a;font-wei
   <b>F / CLICK</b><span>Use your tool on the tile you face or click: chop trees, dig, break</span>
   <b>C</b><span>Creative mode — pick blocks, right-click to build, 1–9 to switch</span>
   <b>WHEEL / + −</b><span>Zoom</span>
-  <b>M</b><span>World map (click to travel)</span>
+  <b>M / L</b><span>World map &amp; landmark finder — click a landmark to go there, ⤵ Enter to go straight inside</span>
+  <b>ABYSS</b><span>Dive into an Underwater Abyss to reach the Gloam — fight its creatures with F or click, escape through the red rift</span>
+  <b>173</b><span>Turn on Structure 173 in the pause menu — it only moves when you aren't looking</span>
   <b>ESC</b><span>Pause &amp; settings</span>
  </div>
 </div></div>
@@ -99,7 +115,7 @@ button.primary{background:var(--acc);color:#2b1a05;border-color:#c98d2a;font-wei
  <div class="row"><label>Zoom</label><input type="range" id="sZoom" min="0" max="4" step="1" value="2"></div>
  <div class="row"><label>Time speed</label><input type="range" id="sTime" min="0" max="4" step="1" value="1"></div>
  <div class="btns" style="flex-direction:row;flex-wrap:wrap">
-  <button id="bCreative">🧱 Creative: off</button><button id="bLeave" class="primary" style="display:none">🚪 Leave building</button><button id="bHome">🏠 Back to spawn</button><button id="bReset">↺ Undo all my building</button><button id="bLoad">📂 Load another world</button><button id="bQuit">⏏ Quit game</button>
+  <button id="bCreative">🧱 Creative: off</button><button id="bLeave" class="primary" style="display:none">🚪 Leave building</button><button id="bHome">🏠 Back to spawn</button><button id="b173">🗿 Structure 173: off</button><button id="bSnd">🔊 Sound: on</button><button id="bReset">↺ Undo all my building</button><button id="bLoad">📂 Load another world</button><button id="bQuit">⏏ Quit game</button>
  </div>
  <h2>CONTROLS</h2><div class="keys" id="keys2"></div>
 </div></div>
@@ -116,7 +132,9 @@ button.primary{background:var(--acc);color:#2b1a05;border-color:#c98d2a;font-wei
  <div id="liftGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:12px;max-height:56vh;overflow:auto"></div>
  <div class="btns" style="flex-direction:row"><button id="bLiftX">Stay here (Esc)</button></div>
 </div></div>
-<div class="overlay" id="mapov"><canvas id="mapc"></canvas><div class="hint">Click anywhere to travel there · M or Esc to close</div></div>
+<div class="overlay" id="mapov"><div id="mapwrap"><canvas id="mapc"></canvas>
+ <div id="lmk"><div class="lmh"><b>LANDMARKS</b><span>nearest first</span></div><div id="lmkF"></div><div id="lmkL"></div></div></div>
+ <div class="hint">Click a landmark (on the map or in the list) to go there · ⤵ Enter takes you straight inside · M / L / Esc to close</div></div>
 
 <div id="touch"><div id="joy"><i></i></div>
  <div id="tbtns"><button data-tk="KeyC">Blocks</button><button data-tk="KeyM">Map</button><button data-tk="Escape">❚❚</button></div>
@@ -310,6 +328,38 @@ const OBJ_LIST=[
  {type:'waterfall',name:'Waterfall',cat:'build',icon:'💧',col:0x6ab8e8,build(v,r,p){const hgt=clamp((p&&+p.height)||12,3,90);for(let y=0;y<hgt;y++)v.add(.05,y,0,.9,1,.45,y%3===0?0xc8ecfa:(y%3===1?0x8fcff0:0x7ac2ea));v.add(-.4,0,.3,1.8,.25,1.3,0xe8f8ff);v.add(-.2,.25,.5,1.4,.15,.9,0xc8ecfa)}},
  {type:'geyser',name:'Geyser',cat:'build',w:3,d:3,icon:'♨️',col:0xd8cba0,build(v,r){v.walls(0,0,0,2,0,2,0xd8cba0);v.set(1,0,1,0x4fd1c5);let w=.5;for(let y=1;y<8;y++){const s=w+y*.12;v.add(1.5-s/2,y,1.5-s/2,s,1,s,y<3?0xf4fbff:(y<6?0xe2eef2:0xcfdde2))}}},
  {type:'cave',name:'Cave Entrance',cat:'marker',w:5,d:4,icon:'🕳️',col:0x5a5650,build(v,r){const c=()=>r()<.3?0x6a665e:0x7a766e;v.box(0,0,0,4,2,3,c);v.box(1,3,0,3,3,2,c);v.set(2,4,1,c());v.clear(1,0,1,3,1,3);v.set(2,2,3,0x7a766e);v.add(1,0,1,3,1.9,2,0x141416)}},
+ // ---- dread structures ----
+ {type:'monument',name:'Ancient Monument',cat:'build',w:22,d:22,icon:'🏛️',col:0xd8cfb8,build(v,r){
+  const M=()=>{const q=r();return q<.12?0x7f8a62:q<.45?0xcfc6b2:0xe4dccb};
+  for(let k=0;k<3;k++)for(let x=k;x<22-k;x++)for(let z=k;z<22-k;z++){const edge=x===k||z===k||x===21-k||z===21-k;if(edge&&r()<.16&&!(x>=9&&x<=12))continue;v.set(x,k,z,M())}
+  const cols=[];for(let x=3;x<=18;x+=3){cols.push([x,3]);cols.push([x,18])}for(let z=6;z<=15;z+=3){cols.push([3,z]);cols.push([18,z])}
+  const full=new Set();
+  for(const[x,z]of cols){const q=r(),h=q<.4?12:q<.78?2+(r()*7|0):(r()<.5?1:0);
+   for(let y=3;y<3+h;y++)v.set(x,y,z,y%4===0?0xd6ccb6:0xe8e0cf);
+   if(h===12){v.set(x,15,z,0xd2c8b0);full.add(x+','+z)}
+   else if(h>0&&r()<.7){const fx=(z===3||z===18)?0:(x<10?-1:1),fz=fx?0:(z<10?-1:1);v.add(x+.1+(fx?fx*1.2:0),3,z+.1+(fz?fz*1.2:0),fx?2.6:.8,.8,fz?2.6:.8,0xd8cfb9)}}
+  for(const z of[3,18])for(let x=3;x<18;x+=3)if(full.has(x+','+z)&&full.has((x+3)+','+z))v.box(x,16,z,x+3,16,z,0xd2c8b0);
+  for(let x=6;x<=15;x++)for(let z=6;z<=16;z++){if(!(x===6||x===15||z===6||z===16))continue;if(z===16&&(x===10||x===11))continue;if(r()<.07)continue;const hh=4+(r()*4|0);for(let y=3;y<3+hh;y++)v.set(x,y,z,M())}
+  for(const x of[10,11]){for(let y=3;y<6;y++)v.set(x,y,16,0x2a2218);v.set(x,6,16,0xd2c8b0)}
+  v.box(9,3,9,12,4,13,0xb8ae98);v.box(9,5,9,12,5,13,0xc9a63a);
+  v.box(9,6,10,12,10,12,(x)=>x%2?0xe8e0cf:0xd8cfbb);v.box(9,11,10,12,14,12,0xe8e0cf);v.box(8,13,10,13,14,12,0xe8e0cf);v.box(9,12,13,12,12,13,0xc9a63a);
+  v.box(10,15,10,11,17,11,0xeeeae0);v.box(10,18,10,11,18,11,0xbdb4a2);v.box(10,14,12,11,15,12,0xcac2b2);
+  v.box(13,13,11,13,19,11,0xe8e0cf);for(let k=0;k<7;k++)v.set(13+(k%2),20+k,11,0xffd84a);
+  v.box(8,10,11,8,13,11,0xe8e0cf);v.add(7.55,5,11.35,.3,15,.3,0xb08a3a);
+  for(let k=0;k<26;k++){const x=4+(r()*14|0),z=4+(r()*14|0);if(x>=6&&x<=15&&z>=6&&z<=16)continue;v.add(x+r()*.4,3,z+r()*.4,.4+r()*.5,.25+r()*.45,.4+r()*.5,M())}}},
+ {type:'abyss',name:'Underwater Abyss',cat:'build',w:7,d:7,aquatic:1,icon:'🦑',col:0x3a1450,build(v,r){
+  const RK=()=>r()<.5?0x2a2430:0x1e1a24;
+  for(let x=0;x<7;x++)for(let z=0;z<7;z++){const d=Math.hypot(x+.5-3.5,z+.5-3.5);
+   if(d>2.4&&d<3.6){const h=1+(r()*3|0);for(let y=0;y<h;y++)v.set(x,y,z,RK())}
+   else if(d<=2.4)v.add(x,0,z,1,.08,1,d<1.3?0x05020a:0x2a0a3a)}
+  for(let k=0;k<14;k++){const a=k*.9,rr=.4+k*.14;v.add(3.5+Math.cos(a)*rr-.15,.1,3.5+Math.sin(a)*rr-.15,.3,.06,.3,0x9b3cff)}
+  for(let t=0;t<4;t++){const a=t*1.57+r(),bx=3.5+Math.cos(a)*2.2,bz=3.5+Math.sin(a)*2.2,L=4+(r()*4|0);for(let k=0;k<L;k++){const s=.42-k*.035;v.add(bx+Math.sin(k*.7+t)*.5-s/2,k*.9,bz+Math.cos(k*.6+t)*.4-s/2,s,.95,s,k>L-3?0x8a2a5a:0x4a1030)}}}},
+ {type:'kapwuk',name:'Tower of Kapwuk',cat:'build',w:9,d:9,unique:1,noPlace:1,icon:'🌑',col:0x2a1f3a,build(v,r){
+  const O1=0x1c1426,O2=0x2a1f3a,RU=0xb46cff;
+  for(let y=0;y<44;y++){const R=y<3?4.5:Math.max(2.2,4.4-(y-3)*.05);for(let x=0;x<9;x++)for(let z=0;z<9;z++){const d=Math.hypot(x+.5-4.5,z+.5-4.5);if(d<R&&d>=R-1.3)v.set(x,y,z,((x*7+z*3+y)%5===0&&y%6<2)?RU:(hash3(x,y,z)<.3?O2:O1))}}
+  v.set(4,0,8,0x120a18);v.set(4,1,8,0x120a18);v.set(4,2,8,RU);
+  for(const[x,z]of[[2,2],[6,2],[2,6],[6,6]])for(let y=44;y<49;y++)v.set(x,y,z,O1);
+  v.box(3,44,3,5,44,5,O1);v.box(4,48,4,4,52,4,0xd08cff);for(const[x,z]of[[3,4],[5,4],[4,3],[4,5]])v.set(x,50,z,RU)}},
 ];
 const OBJ={};OBJ_LIST.forEach(o=>{o.w=o.w||1;o.d=o.d||1;OBJ[o.type]=o});
 const CATS=[['build','Structures'],['plant','Plants'],['marker','Markers']];
@@ -456,7 +506,7 @@ function alloc(w,d){
  objects=[];objChunks=new Map();voxCache.clear();solidCache.clear();
 }
 function addObject(o){objects.push(o);const k=ck(o.x,o.z);let s=objChunks.get(k);if(!s){s=new Set();objChunks.set(k,s)}s.add(o)}
-function objsAround(x,z,r,fn){const a=Math.floor((x-r-12)/CH),b=Math.floor((x+r)/CH),c=Math.floor((z-r-12)/CH),d=Math.floor((z+r)/CH);for(let cz=c;cz<=d;cz++)for(let cx=a;cx<=b;cx++){const s=objChunks.get(cx+','+cz);if(s)for(const o of s)fn(o)}}
+function objsAround(x,z,r,fn){const a=Math.floor((x-r-24)/CH),b=Math.floor((x+r)/CH),c=Math.floor((z-r-24)/CH),d=Math.floor((z+r)/CH);for(let cz=c;cz<=d;cz++)for(let cx=a;cx<=b;cx++){const s=objChunks.get(cx+','+cz);if(s)for(const o of s)fn(o)}}
 
 // ---------- loading: exported JSON (v1–v3), Forge autosave, demo ----------
 function unb64(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
@@ -527,7 +577,7 @@ function makeDemo(){
 
 
 // where each enterable model's front door sits (local x, local z, y offset) — matches the Biome Forge models
-const DOORS={house:[2,4,0],cottage:[1,3,0],shop:[2,3,0],apartments:[2,6,0],office:[2,5,0],tower:[2,4,0],lighthouse:[1,2,0],windmill:[1,2,0],castle:[5,7,0],pyramid:[4,8,0],temple:[3,4,3],tent:[1,2,0],cave:[2,3,0]};
+const DOORS={monument:[10,16,3],kapwuk:[4,8,0],house:[2,4,0],cottage:[1,3,0],shop:[2,3,0],apartments:[2,6,0],office:[2,5,0],tower:[2,4,0],lighthouse:[1,2,0],windmill:[1,2,0],castle:[5,7,0],pyramid:[4,8,0],temple:[3,4,3],tent:[1,2,0],cave:[2,3,0]};
 const FRONT=[[0,1],[-1,0],[0,-1],[1,0]];
 function rotLocal(o,lx,lz){const def=OBJ[o.type],w=def.w,d=def.d,r=o.rot&3;if(r===0)return[lx,lz];if(r===1)return[d-lz,lx];if(r===2)return[w-lx,d-lz];return[lz,w-lx]}
 function doorOf(o){const dd=DOORS[o.type];if(!dd)return null;const[nx,nz]=rotLocal(o,dd[0]+.5,dd[1]+.5),f=FRONT[o.rot&3];return{x:o.x+nx,z:o.z+nz,y:objBaseY(o)+dd[2],fx:f[0],fz:f[1]}}
@@ -541,6 +591,18 @@ function fixDoorApproaches(){
  for(const o of objects){if(!DOORS[o.type])continue;const d=doorEdge(o),lv=objBaseY(o),lx=d.fz,lz=-d.fx;
   for(let k=1;k<=10;k++)for(let s=-1;s<=1;s++){const x=Math.floor(d.x+d.fx*k+lx*s),z=Math.floor(d.z+d.fz*k+lz*s);if(!inB(x,z))continue;const i=z*W+x;if(foot[i])continue;
    const lo=lv-k,hi=lv+k;if(H[i]<lo){H[i]=lo;if(WL[i]&&WL[i]<=lo)WL[i]=0;P[i]=0}else if(H[i]>hi){H[i]=hi;P[i]=0}}}
+}
+// the Tower of Kapwuk always stands at the very centre of the map — older maps get one when they load
+function ensureKapwuk(){
+ if(objects.some(o=>o.type==='kapwuk'))return;
+ const def=OBJ.kapwuk,x=(W>>1)-4,z=(D>>1)-4,x1=x+def.w,z1=z+def.d;
+ const hit=o=>{const[fw,fd]=fp(o);return o.x<x1+2&&o.x+fw>x-2&&o.z<z1+2&&o.z+fd>z-2};
+ if(objects.some(hit)){objects=objects.filter(o=>!hit(o));objChunks=new Map();for(const o of objects){const k=ck(o.x,o.z);let s=objChunks.get(k);if(!s){s=new Set();objChunks.set(k,s)}s.add(o)}}
+ const lv=clamp(Math.max(SEA+2,H[(D>>1)*W+(W>>1)]),SEA+2,MAXH-60);
+ for(let zz=z-14;zz<z1+14;zz++)for(let xx=x-14;xx<x1+14;xx++){if(!inB(xx,zz))continue;const i=zz*W+xx,r=Math.max(x-2-xx,xx-(x1+1),z-2-zz,zz-(z1+1));
+  if(r<1){H[i]=lv;WL[i]=0;P[i]=0;O[i]=0}else{const t=smooth(0,1,r/12);H[i]=Math.round(lerp(lv,H[i],t));if(t<.6){if(WL[i]&&WL[i]<=H[i])WL[i]=0;P[i]=0}}}
+ addObject({id:1000001,type:'kapwuk',x,z,rot:0,props:{name:'Tower of Kapwuk'}});
+ if(spawnPt.x>=x-3&&spawnPt.x<x1+3&&spawnPt.z>=z-3&&spawnPt.z<z1+3)spawnPt={x:x+4,z:z1+7};
 }
 function portalOf(o){const[nx,nz]=rotLocal(o,2,.5),f=FRONT[o.rot&3];return{x:o.x+nx,z:o.z+nz,y:objBaseY(o),fx:f[0],fz:f[1]}}
 
@@ -605,7 +667,7 @@ function step(dt){
  mx+=joy.x;mz-=joy.y;const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}
  pl.moving=m>.1;
  if(pl.moving){pl.dir=Math.abs(mx)>Math.abs(mz)?(mx>0?'right':'left'):(mz>0?'down':'up')}
- const sp=(k('ShiftLeft')||k('ShiftRight')?7.5:4.6)*dt,cur=world.h(Math.floor(pl.x),Math.floor(pl.z));
+ const sp=(k('ShiftLeft')||k('ShiftRight')?7.5:4.6)*dt*(pl.slow>0?.35:1),cur=world.h(Math.floor(pl.x),Math.floor(pl.z));
  const nx=pl.x+mx*sp;if(feetOK(nx,pl.z,cur))pl.x=nx;
  const nz=pl.z+mz*sp;if(feetOK(pl.x,nz,cur))pl.z=nz;
  const gh=world.h(Math.floor(pl.x),Math.floor(pl.z));
@@ -671,16 +733,20 @@ function drawOutdoors(camX,camZ,now){
  // buildings & markers
  objsAround(camX,camZ,Math.max(VW,VH)/T,o=>{const[fw,fd]=fp(o);if(o.x+fw<x0-2||o.x>x1+2||o.z+fd<z0-12||o.z>z1)return;sprites.push({k:o.z+fd,kind:'o',o})});
  sprites.push({k:pl.z+.3,kind:'pl'});
+ for(const e of EXTRA2)sprites.push({k:e.z,kind:'x',e});
  sprites.sort((a,b)=>a.k-b.k);
  const psx=VW/2+(pl.x-camX)*T,psy=VH/2+(pl.z-camZ)*T-pl.y*E,shy=VH/2+(pl.z-camZ)*T-world.h(Math.floor(pl.x),Math.floor(pl.z))*E;
  for(const s of sprites){
   if(s.kind==='pl'){drawPlayer(psx,psy,shy);continue}
+  if(s.kind==='x'){s.e.draw(ox,oz);continue}
   if(s.kind==='p'){const sp=plantSprite(P[s.i],s.x,s.z),dx=Math.round(ox+s.x*T+sp.ox),dy=Math.round(oz+s.z*T-s.h*E+sp.oy);
    const behind=pl.z<s.z+1&&pl.z>s.z-4&&Math.abs(pl.x-s.x-.5)<2.2&&sp.c.height>T*2;
    if(behind){ctx.globalAlpha=.45}ctx.drawImage(sp.c,dx,dy);ctx.globalAlpha=1;continue}
   const o=s.o,sp=objSprite(o),by=objBaseY(o),[fw]=fp(o),dx=Math.round(ox+o.x*T+sp.ox),dy=Math.round(oz+o.z*T-by*E+sp.oy);
   const behind=pl.z<s.k&&pl.z>s.k-12&&pl.x>o.x-.5&&pl.x<o.x+fw+.5&&sp.c.height>T*3;
   if(behind)ctx.globalAlpha=.55;ctx.drawImage(sp.c,dx,dy);ctx.globalAlpha=1;
+  if(o.type==='abyss'){const[fw2,fd2]=fp(o),ci=clamp(o.z+(fd2>>1),0,D-1)*W+clamp(o.x+(fw2>>1),0,W-1);drawVortex2(ox+(o.x+fw2/2)*T,oz+(o.z+fd2/2)*T-waterLv(ci)*E,now)}
+  else if(o.type==='kapwuk'){const env=pulseEnv();GLOWS.push([dx+sp.c.width/2,dy+T*.9,T*(1.1+env*2.2),0xd890ff,.3+env*.55])}
  }
  return{ox,oz};
 }
@@ -838,7 +904,41 @@ function iTent(r){
  g.t(50,S-2,0,0x5a3a1e,F_EXIT,DK.door);g.t(50,S-1,0,0x5a3a1e,F_EXIT,DK.door);
  return{floors:[g],title:'The Big Top',amb:.3,spawn:{x:50.5,z:S-3.5}};
 }
-const INTERIORS2={castle:iCastle,house:r=>iHouse(r,false),cottage:r=>iHouse(r,true),shop:iShop,apartments:iApts,office:iOffice,tower:iWizard,lighthouse:iLight,windmill:iMill,pyramid:iPyramid,temple:iTemple,cave:iCave,tent:iTent};
+function iMonument(r){
+ const W2=96,D2=140,g=new G2(W2,D2,0),xc=48,MB=0xe8e0cf,MD=0xcfc6b2,MS=0xb8ae98,MO=0x7f8a62;
+ g.floor(0,0,W2-1,D2-1,(x,z)=>((x>>2)+(z>>2))&1?MB:MD);
+ g.walls(0,0,W2-1,D2-1,5,(x,z)=>hash2(x,z)<.12?MO:MS,2);
+ for(let k=0;k<80;k++){const side=(r()*4)|0,t=2+((r()*((side<2?W2:D2)-4))|0),x=side===0||side===1?t:(side===2?0:W2-2),z=side===2||side===3?t:(side===0?0:D2-2);
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){const xx=x+a,zz=z+b;if(g.in(xx,zz)&&(g.f[zz*W2+xx]&F_BLOCK)&&!(zz>=D2-3&&Math.abs(xx-xc)<4))g.h[zz*W2+xx]=2+((r()*2)|0)}}
+ for(let k=0;k<7;k++){const hx=10+((r()*(W2-20))|0),hz=40+((r()*(D2-70))|0);
+  for(let z=hz-4;z<=hz+4;z++)for(let x=hx-4;x<=hx+4;x++)if(g.in(x,z)&&Math.hypot(x-hx,z-hz)<4&&!g.f[z*W2+x])g.t(x,z,0,0xfff0cc,(x+z)%3?0:F_LIGHT,0);
+  for(let q=0;q<9;q++){const x=hx+((r()*9)|0)-4,z=hz+((r()*9)|0)-4;if(g.in(x,z)&&!g.f[z*W2+x])g.t(x,z,1+((r()*2)|0),hash2(x,z)<.3?MO:MS,F_BLOCK)}}
+ for(let z=44;z<D2-14;z+=16)for(const px of[14,28,W2-29,W2-15]){const q=r(),h=q<.5?6:q<.82?2+((r()*3)|0):0;
+  if(h)g.rect(px-1,z-1,px+1,z+1,h,MB,F_BLOCK);else{g.rect(px-1,z-1,px+1,z+1,1,MD,F_BLOCK);const dir=px<xc?1:-1;for(let k=2;k<9;k++)g.rect(px+dir*k,z-1,px+dir*k,z+1,1,MD,F_BLOCK)}}
+ const sz=22;g.rect(xc-11,sz-9,xc+11,sz+9,3,(x,z)=>(x===xc-11||x===xc+11||z===sz-9||z===sz+9)?PC.gold:MS,F_BLOCK);
+ for(let k=0;k<3;k++)g.rect(xc-8+k,sz+10+k,xc+8-k,sz+10+k,2-k,MD,0);
+ for(const s of[-1,1])g.light(xc+s*15,sz+12,DK.flame,0xffb347,2);
+ g.statue={x:xc,z:sz+5};
+ g.exit(xc,D2-1);
+ return{floors:[g],title:'The Hall of the Thunder King',amb:.28,spawn:{x:xc+.5,z:D2-2.5}};
+}
+function iKapwuk(r){const R=40;return iTower(r,{floors:5,R,title:'The Tower of Kapwuk',amb:.12,floorC:(x,z)=>hash2(x,z)<.3?0x2a1f3a:0x1c1426,wall:(x,z)=>(((x*7+z*3)%11)===0)?0x8a4ad8:(hash2(x,z)<.3?0x2a1f3a:0x1c1426),
+ deco:(g,f,c)=>{g.circle(c,c,9,10.2,0,0xb46cff,0,0);g.circle(c,c,16,17.2,0,0x8a4ad8,0,0);for(let a=0;a<6.28;a+=.785)for(let d=10;d<16;d++)g.t(Math.floor(c+Math.cos(a)*d),Math.floor(c+Math.sin(a)*d),0,0x6a3aa8,0,0);
+  for(let a=0;a<6.28;a+=.42)g.light(Math.floor(c+Math.cos(a)*(R-1.6)),Math.floor(c+Math.sin(a)*(R-1.6)),DK.crystal,0xb46cff,5);
+  if(f===4)g.circle(c,c,0,3.2,3,0xd890ff,F_BLOCK|F_LIGHT,DK.crystal);else g.circle(c,c,0,2.6,5,0x1c1426,F_BLOCK)}})}
+// the colossal Thunder King statue in the monument, drawn as one big sprite on its pedestal
+function drawZeus2(cx,by,t){const u=T/8,M='#e8e0cf',MD='#cfc6b2',MS='#b8ae98',GD='#c9a63a',X=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(cx+x*u),Math.round(by+y*u),Math.ceil(w*u),Math.ceil(h*u))};
+ X(-9,-22,18,22,M);for(let k=-8;k<9;k+=3)X(k,-21,1,21,MD);X(-8,-2,6,2,MD);X(2,-2,6,2,MD);
+ X(-10,-38,20,16,M);X(-10,-30,20,2,GD);X(-13,-41,26,5,M);X(-3,-43,6,2,M);
+ X(-5,-55,10,12,M);X(-6,-58,12,5,MS);for(let k=0;k<6;k++)X(-6+k*2,-59,1.4,1.4,MD);
+ X(-4,-51,2,1,'#5a564e');X(2,-51,2,1,'#5a564e');X(-.5,-50,1,3,MD);
+ X(-6,-47,12,10,MD);for(let k=0;k<12;k++)X(-6+(k%4)*3+(k>>2&1),-46+(k>>2)*3,1.6,1.6,MS);X(-2,-46,4,1,'#4a463e');
+ X(11,-50,5,12,M);X(12,-62,4,12,M);X(11,-66,6,4,MD);
+ X(-16,-40,5,18,M);X(-16,-22,5,4,MD);X(-15,-50,1.5,50,GD);X(-16.5,-53,4.5,3,GD);
+ const fl=.75+.25*Math.sin(t*.01);ctx.save();ctx.strokeStyle=`rgba(255,226,102,${fl})`;ctx.lineWidth=Math.max(2,1.8*u);ctx.lineJoin='round';ctx.beginPath();
+ const pts=[[14,-66],[16,-70],[12,-74],[16,-78],[13,-84]];pts.forEach(([x,y],i)=>i?ctx.lineTo(cx+x*u,by+y*u):ctx.moveTo(cx+x*u,by+y*u));ctx.stroke();ctx.restore();
+ LIGHTS.push([cx+14*u,by-75*u,6,0xffe066])}
+const INTERIORS2={monument:iMonument,kapwuk:iKapwuk,castle:iCastle,house:r=>iHouse(r,false),cottage:r=>iHouse(r,true),shop:iShop,apartments:iApts,office:iOffice,tower:iWizard,lighthouse:iLight,windmill:iMill,pyramid:iPyramid,temple:iTemple,cave:iCave,tent:iTent};
 const icache=new Map();
 function getInterior2(o){
  let I=icache.get(o.id);if(I)return I;
@@ -908,6 +1008,7 @@ function drawFloor(g,camX,camZ,t){
    if(below<h){ctx.fillStyle=hex(mulC(c,.68));ctx.fillRect(sx,sy+T,T+1,(h-below)*E+1)}
   }
   if(g.lift&&g.lift.z===z){const L=g.lift;drawPortal2(Math.round(ox+L.x*T),Math.round(oz+L.z*T-g.h[L.z*W2+L.x]*E),t,pl.z<z+1&&pl.z>z-1.6&&Math.abs(pl.x-L.x-.5)<1)}
+  if(g.statue&&g.statue.z===z)drawZeus2(Math.round(ox+(g.statue.x+.5)*T),Math.round(oz+z*T-3*E),t);
   if(!drewPl&&z>=pz){drawPlayer(psx,psy,shy);drewPl=true}
  }
  if(!drewPl)drawPlayer(psx,psy,shy);
@@ -927,7 +1028,7 @@ const hideTitle=()=>$('title').classList.remove('show');
 async function startWorld(loader){
  try{['bForge','bOpen','bDemo'].forEach(id=>$(id).disabled=true);
   await loader();say('Preparing the valley…');await new Promise(r=>setTimeout(r,20));
-  fixDoorApproaches();await loadEdits2();buildBlockMap();SPR.clear();
+  ensureKapwuk();fixDoorApproaches();await loadEdits2();buildBlockMap();SPR.clear();setupDread2();
   pl.x=spawnPt.x+.5;pl.z=spawnPt.z+1.5;if(!OUT.walkable(Math.floor(pl.x),Math.floor(pl.z),hAt(Math.floor(pl.z)*W+Math.floor(pl.x))))pl.z=spawnPt.z+.5;pl.h=hAt(Math.floor(pl.z)*W+Math.floor(pl.x));pl.dir='down';
   world=OUT;inside=null;buildOverview();
   $('start').classList.remove('show');$('hud').style.display='flex';$('clock').style.display='block';if(isTouch)$('touch').style.display='block';
@@ -951,7 +1052,7 @@ addEventListener('keydown',e=>{
  if(state==='start')return;
  if(e.code==='Escape'){if(state==='map'){closeMap();return}if(state==='inv'){closeInv();return}if(state==='pause'){resume();return}if(state==='play'&&!cut)pause();return}
  if(e.code==='KeyC'&&!cut){if(state==='inv'){closeInv();return}if(state==='play'){openInv();return}}
- if(e.code==='KeyM'&&!cut){if(state==='map'){closeMap();return}if(state==='play'){openMap();return}}
+ if((e.code==='KeyM'||e.code==='KeyL')&&!cut){if(state==='map'){closeMap();return}if(state==='play'){openMap();return}}
  if(state!=='play')return;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();
  keys.add(e.code);if(e.repeat)return;
@@ -976,7 +1077,7 @@ function resume(){$('pause').classList.remove('show');state='play'}
 $('bResume').onclick=resume;$('pause').addEventListener('click',e=>{if(e.target.id==='pause')resume()});
 $('sZoom').oninput=e=>setZoomKeep(+e.target.value);$('sTime').oninput=e=>timeSpeed=[0,1,2,5,20][+e.target.value];
 $('bLeave').onclick=()=>{resume();if(inside&&!cut)cut={kind:'exit',t:0,stage:0}};
-$('bHome').onclick=()=>{resume();if(inside){if(!cut)cut={kind:'exit',t:0,stage:0};return}cut={kind:'travel',t:0,x:spawnPt.x+.5,z:spawnPt.z+1.5}};
+$('bHome').onclick=()=>{resume();if(gloam){escapeGloam2();return}if(inside){if(!cut)cut={kind:'exit',t:0,stage:0};return}cut={kind:'travel',t:0,x:spawnPt.x+.5,z:spawnPt.z+1.5}};
 $('bLoad').onclick=()=>location.reload();
 $('bQuit').onclick=()=>{saveEdits2();quitGame()};
 $('bCreative').onclick=()=>setCreative(!creative);
@@ -994,6 +1095,7 @@ const near=t=>t&&Math.hypot(t.x+.5-pl.x,t.z+.5-pl.z)<3.6;
 
 // ---------- tools: chop, dig, break ----------
 function useTool(t){
+ if(dreadHit2(t))return;
  if(!near(t))return;
  if(inside){const g=inside.floors[floorI],i=t.z*g.W+t.x;if(!g.in(t.x,t.z))return;const fl=g.f[i];
   if(fl&(F_EXIT|F_UP|F_DOWN))return;
@@ -1009,7 +1111,7 @@ function useTool(t){
  const h=hAt(i);if(h<=1)return;ED2.set(i,[h-1,h-1<H[i]-2?C.stone:C.dirt]);edits2Dirty=true;poof(t);
 }
 function placeBlock(t){
- if(!near(t)||!hot[slot])return;const b=hot[slot];
+ if(gloam||!near(t)||!hot[slot])return;const b=hot[slot];
  if(Math.floor(pl.x)===t.x&&Math.floor(pl.z)===t.z){toast("You're standing there!",900);return}
  if(inside){const g=inside.floors[floorI],i=t.z*g.W+t.x;if(!g.in(t.x,t.z)||g.f[i]&(F_EXIT|F_UP|F_DOWN))return;const nh=Math.min(6,g.h[i]+1);setInt(g,i,nh,b.c,F_BLOCK|(b.light?F_LIGHT:0),b.light?DK.flame:0);return}
  const i=t.z*W+t.x;if(OBLK[i])return;if(P[i]&&!PRM.has(i))PRM.add(i);
@@ -1041,12 +1143,13 @@ function findTarget(){
   if(floorI===0)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=fx+dx,z=fz+dz;if(g.in(x,z)&&g.f[z*g.W+x]&F_EXIT&&Math.hypot(x+.5-pl.x,z+.5-pl.z)<2.3)return{kind:'exit',label:'Leave '+nameOf(inside.obj)}}
   for(const t of[{x:fx,z:fz},ft]){if(!g.in(t.x,t.z))continue;const f=g.f[t.z*g.W+t.x];if(f&F_EXIT)return{kind:'exit',label:'Leave '+nameOf(inside.obj)};if(f&F_UP)return{kind:'up',label:'Go upstairs'};if(f&F_DOWN)return{kind:'down',label:'Go downstairs'}}
   return null}
+ if(gloam){const d=Math.hypot(pl.x-gloam.rx-.5,pl.z-gloam.rz-.5);return d<1.9?{kind:'rift',label:'Escape through the red rift'}:null}
  let best=null,bd=1e9;
  objsAround(pl.x,pl.z,4,o=>{
   if(DOORS[o.type]){const d=doorEdge(o),dist=Math.hypot(pl.x-(d.x+d.fx*.9),pl.z-(d.z+d.fz*.9));if(dist<1.8&&Math.abs(pl.y-d.y)<=4.5&&dist<bd){bd=dist;best={kind:'enter',o,d,label:'Enter '+nameOf(o)}}}
   else if(o.type==='portal'){const p=portalOf(o),dist=Math.hypot(pl.x-p.x,pl.z-p.z);if(dist<1.6&&dist<bd){bd=dist;best={kind:'portal',o,label:'Step through the portal'}}}
   else if(['puzzle','chest','sign'].includes(o.type)){const[fw,fd]=fp(o),dist=Math.hypot(pl.x-(o.x+fw/2),pl.z-(o.z+fd/2));if(dist<1.6&&dist<bd){bd=dist;best={kind:'read',o,label:o.type==='sign'?'Read the sign':o.type==='chest'?'Open the chest':'Examine the puzzle'}}}
- });return best;
+ });if(!best)best=abyssTarget2();return best;
 }
 const nameOf=o=>{const n=o.props&&o.props.name;return n?n:'the '+OBJ[o.type].name.toLowerCase()};
 function interact(){
@@ -1054,6 +1157,8 @@ function interact(){
  if(t.kind==='enter')cut={kind:'enter',t:0,o:t.o,d:t.d,stage:0};
  else if(t.kind==='exit')cut={kind:'exit',t:0,stage:0};
  else if(t.kind==='lift')openLift(floorI);
+ else if(t.kind==='abyss')diveAbyss2(t.o);
+ else if(t.kind==='rift')escapeGloam2();
  else if(t.kind==='up'||t.kind==='down')changeFloor(t.kind==='up'?1:-1);
  else if(t.kind==='portal')usePortal(t.o);
  else if(t.kind==='read'){const o=t.o,p=o.props||{};
@@ -1107,20 +1212,74 @@ function updateCut(dt){
   else{setFade(Math.max(0,1-c.t/.45));if(c.t>=.45){setFade(0);$('fade').style.background='#000';cut=null}}}
  else if(c.kind==='stairs'){if(!c.done){setFade(Math.min(1,c.t/.25));if(c.t>=.28){c.done=true;c.t=0;floorI=c.nf;world=floorWorld(inside.floors[floorI]);lastStair=Math.floor(pl.z)*inside.floors[floorI].W+Math.floor(pl.x);toast(`Floor ${floorI+1} of ${inside.floors.length}`,1100)}}
   else{setFade(Math.max(0,1-c.t/.3));if(c.t>=.3){setFade(0);cut=null}}}
+ else if(c.kind==='dim'){$('fade').style.background=c.col;
+  if(!c.done){setFade(Math.min(1,c.t/c.inT));if(c.t>=c.inT+.05){c.done=true;c.t=0;c.act();if(c.title)showTitle(c.title,c.sub||'')}}
+  else{const hold=c.title?2.4:.15;if(c.t>hold)hideTitle();setFade(Math.max(0,1-(c.t-hold)/.8));if(c.t>=hold+.8){setFade(0);hideTitle();$('fade').style.background='#000';cut=null}}}
  else if(c.kind==='portal'||c.kind==='travel'){$('fade').style.background=c.kind==='portal'?'#7a3cff':'#000';
   if(!c.done){setFade(Math.min(1,c.t/.35));if(c.t>=.38){c.done=true;c.t=0;if(c.kind==='portal'){const p=portalOf(c.dest);lastPortal=c.dest.id;pl.x=p.x+p.fx*1.6;pl.z=p.z+p.fz*1.6;toast('Whoosh!')}else{pl.x=c.x;pl.z=c.z}pl.h=hAt(clamp(Math.floor(pl.z),0,D-1)*W+clamp(Math.floor(pl.x),0,W-1));unstick()}}
-  else{setFade(Math.max(0,1-c.t/.5));if(c.t>=.5){setFade(0);$('fade').style.background='#000';cut=null}}}
+  else{setFade(Math.max(0,1-c.t/.5));if(c.t>=.5){setFade(0);$('fade').style.background='#000';const th=c.then;cut=null;if(th)th()}}}
 }
 function unstick(){for(let r=0;r<12;r++)for(let a=0;a<8;a++){const x=pl.x+Math.cos(a*.785)*r,z=pl.z+Math.sin(a*.785)*r;if(x>0&&z>0&&x<W&&z<D&&OUT.walkable(Math.floor(x),Math.floor(z),hAt(Math.floor(z)*W+Math.floor(x)))){pl.x=Math.floor(x)+.5;pl.z=Math.floor(z)+.5;pl.h=hAt(Math.floor(pl.z)*W+Math.floor(pl.x));return}}}
 
+
+// ---------- landmark finder: every notable place on the map, one click to go there — and one more to go inside ----------
+const LMK_TYPES=['kapwuk','monument','abyss','castle','temple','pyramid','tower','lighthouse','windmill','cave','watchtower','portal','puzzle'];
+const LMK_STAR={kapwuk:'#c07cff',monument:'#f2c84a',abyss:'#ff4a9a'};
+let lmkFilter='star',lmkHover=null;
+const lmkName=o=>(o.props&&(o.props.name||o.props.title))||OBJ[o.type].name;
+const lmkCenter=o=>{const[fw,fd]=fp(o);return[o.x+fw/2,o.z+fd/2]};
+const lmkCanEnter=o=>o.type==='abyss'||!!DOORS[o.type];
+function lmkAll(){return objects.filter(o=>LMK_TYPES.includes(o.type))}
+function lmkDist(o){const[cx,cz]=lmkCenter(o);return Math.hypot(pl.x-cx,pl.z-cz)}
+function fmtDist(d){return d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'}
+function lmkRender(){
+ const all=lmkAll(),cnt={};for(const o of all)cnt[o.type]=(cnt[o.type]||0)+1;
+ const star=all.filter(o=>LMK_STAR[o.type]).length;
+ const chips=[['star','★ Mysterious',star],['all','All',all.length],...LMK_TYPES.filter(t=>cnt[t]&&!LMK_STAR[t]).map(t=>[t,OBJ[t].icon+' '+OBJ[t].name,cnt[t]])];
+ $('lmkF').innerHTML=chips.map(([k,n,c])=>`<button data-f="${k}" class="${lmkFilter===k?'on':''}">${n} · ${c}</button>`).join('');
+ let list=all.filter(o=>lmkFilter==='all'?true:lmkFilter==='star'?!!LMK_STAR[o.type]:o.type===lmkFilter).map(o=>[lmkDist(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,80);
+ $('lmkL').innerHTML=list.length?list.map(([d,o])=>`<div class="lm ${LMK_STAR[o.type]?'star':''}" data-id="${o.id}"><i>${OBJ[o.type].icon}</i><div><b>${esc2(lmkName(o))}</b><small>${fmtDist(d)} away</small></div><button data-go="${o.id}">Go</button>${lmkCanEnter(o)?`<button class="en" data-enter="${o.id}">${o.type==='abyss'?'⤵ Dive':'⤵ Enter'}</button>`:''}</div>`).join('')
+  :`<div class="hint" style="padding:8px">None of these on this map yet${lmkFilter==='star'?' — add a Monument or an Abyss in Biome Forge':''}.</div>`;
+}
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lmkDraw(g,k){
+ const t=performance.now()/1000,S=Math.max(9,g.canvas.width/52);g.save();g.textAlign='center';g.textBaseline='middle';
+ const all=lmkAll().sort((a,b)=>(LMK_STAR[a.type]?1:0)-(LMK_STAR[b.type]?1:0));
+ for(const o of all){const[cx,cz]=lmkCenter(o),x=cx/k,y=cz/k,st=LMK_STAR[o.type],hl=lmkHover===o.id,sz=(st?S*1.35:S)*(hl?1.4:1);
+  if(o.type==='puzzle'){g.fillStyle='#46e3e0';g.beginPath();g.arc(x,y,sz*.18,0,7);g.fill();continue}
+  if(st){const pr=(t*.8+o.id*.13)%1;g.strokeStyle=st;g.globalAlpha=1-pr;g.lineWidth=Math.max(1.5,sz*.12);g.beginPath();g.arc(x,y,sz*(.6+pr*.9),0,7);g.stroke();g.globalAlpha=1}
+  g.fillStyle=st?'rgba(20,8,30,.82)':'rgba(0,0,0,.55)';g.beginPath();g.arc(x,y,sz*.62,0,7);g.fill();g.strokeStyle=hl?'#fff':(st||'rgba(255,255,255,.6)');g.lineWidth=Math.max(1,sz*.08);g.stroke();
+  g.font=`${sz*.72}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.fillText(OBJ[o.type].icon,x,y+sz*.04);
+  if(st&&(hl||o.type==='kapwuk')){g.font=`600 ${Math.max(10,sz*.5)}px 'Space Grotesk',sans-serif`;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(lmkName(o),x,y+sz*1.05);g.fillStyle='#fff';g.fillText(lmkName(o),x,y+sz*1.05)}}
+ g.restore();
+}
+function lmkAtCanvas(e){const c=$('mapc'),r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*c.width,pz=(e.clientY-r.top)/r.height*c.height,k=overview.k,S=Math.max(9,c.width/52);
+ let best=null,bd=S*.9;for(const o of lmkAll()){if(o.type==='puzzle')continue;const[cx,cz]=lmkCenter(o),d=Math.hypot(cx/k-px,cz/k-pz);if(d<bd){bd=d;best=o}}return best}
+$('lmkF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;lmkFilter=b.dataset.f;lmkRender()});
+$('lmkL').addEventListener('click',e=>{const b=e.target.closest('button');const row=e.target.closest('.lm');if(!row)return;const o=objects.find(q=>q.id==row.dataset.id);if(!o)return;lmkGo(o,!!(b&&b.dataset.enter))});
+$('lmkL').addEventListener('mousemove',e=>{const row=e.target.closest('.lm'),id=row?+row.dataset.id:null;if(id!==lmkHover){lmkHover=id;redrawMap()}});
+$('lmkL').addEventListener('mouseleave',()=>{lmkHover=null;redrawMap()});
+$('mapc').addEventListener('mousemove',e=>{const o=lmkAtCanvas(e),id=o?o.id:null;$('mapc').style.cursor=o?'pointer':'crosshair';if(id!==lmkHover){lmkHover=id;redrawMap();document.querySelectorAll('.lm').forEach(r=>r.classList.toggle('hl',+r.dataset.id===id))}});
+
+function redrawMap(){if(state==='map')drawMap2()}
+function lmkGo(o,enter){
+ $('mapov').classList.remove('show');state='play';
+ let x,z,dir='up';
+ if(o.type==='abyss'){const[cx,cz]=lmkCenter(o),s=nearestLand2(cx,cz);x=s.x+.5;z=s.z+.5;const dx=cx-x,dz=cz-z;dir=Math.abs(dx)>Math.abs(dz)?(dx>0?'right':'left'):(dz>0?'down':'up')}
+ else if(DOORS[o.type]){const e=doorEdge(o);x=e.x+e.fx*1.5;z=e.z+e.fz*1.5;dir=e.fz>0?'up':e.fz<0?'down':e.fx>0?'left':'right'}
+ else{const[fw,fd]=fp(o);x=o.x+fw/2;z=o.z+fd+1.5}
+ cut={kind:'travel',t:0,x,z,then:()=>{pl.dir=dir;pl.px=pl.x;pl.pz=pl.z;pl.y=pl.h;if(!enter){toast('Arrived at '+lmkName(o),2200);return}if(o.type==='abyss')diveAbyss2(o);else cut={kind:'enter',t:0,o,d:doorEdge(o),stage:0}}};
+}
 // ---------- world map ----------
 function buildOverview(){const S=Math.min(1024,Math.max(W,D)),k=Math.max(W,D)/S,c=$('mapc');c.width=Math.ceil(W/k);c.height=Math.ceil(D/k);const g=c.getContext('2d'),img=g.createImageData(c.width,c.height),d=img.data;
  for(let pz=0;pz<c.height;pz++)for(let px=0;px<c.width;px++){const x=Math.min(W-1,(px*k)|0),z=Math.min(D-1,(pz*k)|0),i=z*W+x,h=H[i],wl=waterLv(i);let col=wl>h?waterColor(i,wl-h):(O[i]?roadColor(O[i],x,z):surfaceTop(i,x,z));if(wl<=h){const hn=(x>0&&z>0)?H[i-W-1]:h;col=mulC(col,(1+clamp((h-hn)*.07,-.3,.3))*(.86+.28*Math.min(1.4,h/110)));if(P[i])col=mixC(col,plantDef(P[i]).col,.45)}const q=(pz*c.width+px)*4;d[q]=col>>16&255;d[q+1]=col>>8&255;d[q+2]=col&255;d[q+3]=255}
  g.putImageData(img,0,0);for(const o of objects){if(OBJ[o.type].cat==='plant')continue;const[fw,fd]=fp(o);g.fillStyle=hex(OBJ[o.type].col);g.fillRect(o.x/k,o.z/k,Math.max(2,fw/k),Math.max(2,fd/k))}
  overview={img:g.getImageData(0,0,c.width,c.height),k}}
-function openMap(){if(inside){toast('The map works outside');return}state='map';keys.clear();const c=$('mapc'),g=c.getContext('2d'),k=overview.k;g.putImageData(overview.img,0,0);g.fillStyle='#e23b3b';g.beginPath();g.arc(pl.x/k,pl.z/k,5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();$('mapov').classList.add('show')}
+function openMap(){if(inside){toast('The map works outside');return}if(gloam){toast('Maps are useless in the Gloam — find the red rift');return}state='map';keys.clear();lmkRender();drawMap2();$('mapov').classList.add('show')}
+function drawMap2(){const c=$('mapc'),g=c.getContext('2d'),k=overview.k;g.putImageData(overview.img,0,0);lmkDraw(g,k);g.fillStyle='#e23b3b';g.beginPath();g.arc(pl.x/k,pl.z/k,5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+setInterval(()=>{if(state==='map')drawMap2()},120);
 function closeMap(){$('mapov').classList.remove('show');state='play'}
-$('mapc').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,z=(e.clientY-r.top)/r.height*D;closeMap();cut={kind:'travel',t:0,x:clamp(x,1,W-2),z:clamp(z,1,D-2)}});
+$('mapc').addEventListener('click',e=>{const lo=lmkAtCanvas(e);if(lo){lmkGo(lo,false);return}const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,z=(e.clientY-r.top)/r.height*D;closeMap();cut={kind:'travel',t:0,x:clamp(x,1,W-2),z:clamp(z,1,D-2)}});
 $('mapov').addEventListener('click',e=>{if(e.target.id==='mapov')closeMap()});
 
 // ---------- saving changes ----------
@@ -1156,12 +1315,190 @@ function drawLights(amb,lights,tint){
  ctx.globalCompositeOperation='lighter';for(const[x,y,r,c]of lights){if(x<-r*T||y<-r*T||x>VW+r*T||y>VH+r*T)continue;const g=ctx.createRadialGradient(x,y,0,x,y,r*T*.8);const cc=hex(c);g.addColorStop(0,cc+'2a');g.addColorStop(1,cc+'00');ctx.fillStyle=g;ctx.fillRect(x-r*T,y-r*T,r*T*2,r*T*2)}ctx.globalCompositeOperation='source-over';
 }
 
+// ---------- sound: everything is synthesised (no files to download) ----------
+const SND={ctx:null,master:null,on:true,kap:null,amb:null,beat:0};
+try{const v=localStorage.getItem('bx.snd');if(v==='0')SND.on=false}catch(_){}
+function sndInit(){
+ if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return}
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC();SND.ctx=c;
+  SND.master=c.createGain();SND.master.gain.value=.8;SND.master.connect(c.destination);
+  // the Tower of Kapwuk: a deep two-tone throb we swell and fade like a heartbeat
+  const kg=c.createGain();kg.gain.value=0;kg.connect(SND.master);
+  const o1=c.createOscillator();o1.type='sine';o1.frequency.value=41;o1.connect(kg);o1.start();
+  const o2=c.createOscillator();o2.type='triangle';o2.frequency.value=82.6;const g2=c.createGain();g2.gain.value=.35;o2.connect(g2);g2.connect(kg);o2.start();
+  const o3=c.createOscillator();o3.type='sine';o3.frequency.value=123.2;const g3=c.createGain();g3.gain.value=.12;o3.connect(g3);g3.connect(kg);o3.start();
+  SND.kap=kg;
+  // the Gloam: detuned drones through a dark low-pass
+  const ag=c.createGain();ag.gain.value=0;ag.connect(SND.master);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=340;lp.connect(ag);
+  for(const f of[55,55.6,82.4,110.9,164.2]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;const g=c.createGain();g.gain.value=.05;o.connect(g);g.connect(lp);o.start()}
+  SND.amb=ag;
+ }catch(e){SND.ctx=null}
+}
+addEventListener('pointerdown',sndInit,true);addEventListener('keydown',sndInit,true);
+function sndNoise(dur,f0,f1,vol,type){const c=SND.ctx;if(!c||!SND.on)return;const n=Math.max(1,Math.floor(c.sampleRate*dur)),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.5);
+ const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=type||'bandpass';fl.Q.value=2.5;fl.frequency.setValueAtTime(f0,c.currentTime);fl.frequency.exponentialRampToValueAtTime(Math.max(30,f1),c.currentTime+dur);
+ const g=c.createGain();g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(SND.master);s.start()}
+function sndTone(f0,f1,dur,vol,type){const c=SND.ctx;if(!c||!SND.on)return;const o=c.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,c.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),c.currentTime+dur);
+ const g=c.createGain();g.gain.setValueAtTime(vol,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(SND.master);o.start();o.stop(c.currentTime+dur+.05)}
+const SFX={hit:()=>sndNoise(.12,2000,500,.55),hurt:()=>sndTone(230,80,.28,.22,'sawtooth'),growl:()=>sndNoise(.8,320,70,.7,'lowpass'),
+ screech:()=>{sndTone(1500,700,.35,.06,'sawtooth');sndNoise(.3,3200,1400,.12)},scrape:()=>sndNoise(.7,900,220,.45),crumble:()=>sndNoise(1,700,60,.8,'lowpass'),
+ whoosh:()=>sndNoise(1.4,150,2600,.5),thump:v=>sndTone(62,38,.18,v||.3,'sine'),chip:()=>sndNoise(.09,3000,1500,.4)};
+let pulseT=0;
+function pulseEnv(){return Math.pow(.5+.5*Math.sin(pulseT*2*Math.PI*.8),3)}
+function sndUpdate(dt,kapVol,ambVol){pulseT+=dt;if(!SND.ctx)return;const now=SND.ctx.currentTime;
+ SND.kap.gain.setTargetAtTime(SND.on?kapVol*(.12+.88*pulseEnv()):0,now,.03);
+ SND.amb.gain.setTargetAtTime(SND.on?ambVol:0,now,.5)}
+function setSound(on){SND.on=on;$('bSnd').textContent='🔊 Sound: '+(on?'on':'off');try{localStorage.setItem('bx.snd',on?'1':'0')}catch(_){}if(on)sndInit()}
+
+// ---------- health (only matters in the Gloam) ----------
+const HPMAX=10;let hp=HPMAX,regenT=0;
+function drawHearts(){const el=$('hearts');const show=state!=='start'&&(gloam||(S173.a&&S173.near)||hp<HPMAX);el.style.display=show?'block':'none';if(!show)return;
+ let s='';for(let i=0;i<HPMAX/2;i++){const v=hp-i*2;s+=`<span class="${v>=2?'hf':v===1?'hh':'he'}">♥</span>`}el.innerHTML=s}
+function flashHurt(){const h=$('hurt');h.style.transition='none';h.style.opacity=.8;requestAnimationFrame(()=>{h.style.transition='opacity .45s';h.style.opacity=0})}
+
+// ---------- Structure 173: settings flag + timer (the statue itself lives in each game) ----------
+const S173={on:false,a:null,timer:40,near:false,seen:false};
+try{S173.on=localStorage.getItem('bx.s173')==='1'}catch(_){}
+const MOBNAME={stalker:'Hollowman',hound:'Gloamhound',bat:'Duskbat'};
+
+// ================= THE GLOAM (2D): a dark mirror of the valley, its creatures, Structure 173, Kapwuk's pulse =================
+let gloam=null,mobs=[],KAPO=null,ABYSS2=[],kapToldNear=false,atkT=0;const EXTRA2=[],GLOWS=[];
+const MOBSPEC={stalker:{hp:6,sp:3.1,dmg:2,aggro:24,reach:1.05},hound:{hp:3,sp:4.8,dmg:1,aggro:20,reach:.9},bat:{hp:1,sp:5.6,dmg:1,aggro:22,reach:.85}};
+function landOK2(x,z){x=Math.floor(x);z=Math.floor(z);if(!inB(x,z))return false;const i=z*W+x;return !wetAt(i)&&!OBLK[i]&&!plantBlocks(i)}
+function nearestLand2(x,z){for(let r=0;r<90;r++)for(let a=0;a<Math.max(1,r*6);a++){const t=a/Math.max(1,r*6)*6.283,xx=Math.floor(x+Math.cos(t)*r),zz=Math.floor(z+Math.sin(t)*r);if(landOK2(xx,zz))return{x:xx,z:zz}}return{x:Math.floor(x),z:Math.floor(z)}}
+const hOf=(x,z)=>hAt(clamp(Math.floor(z),0,D-1)*W+clamp(Math.floor(x),0,W-1));
+function setupDread2(){KAPO=objects.find(o=>o.type==='kapwuk')||null;ABYSS2=objects.filter(o=>o.type==='abyss');kapToldNear=false}
+function spawnMob2(kind){for(let t=0;t<24;t++){const a=Math.random()*6.283,d=13+Math.random()*9,x=pl.x+Math.cos(a)*d,z=pl.z+Math.sin(a)*d;if(!landOK2(x,z))continue;
+ const m={kind,x,z,h:hOf(x,z),hp:MOBSPEC[kind].hp,cd:1.5,hitT:0,kb:0,t:Math.random()*9,face:1};mobs.push(m);return m}}
+function enterGloam2(cx,cz){
+ const s=nearestLand2(cx,cz);gloam={rx:s.x,rz:s.z,tents:[],spawnT:3.5,tentT:0,kills:0,t:0,told:{},spores:[]};
+ for(let k=0;k<90;k++)gloam.spores.push({x:Math.random()*VW,y:Math.random()*VH,vx:(Math.random()-.5)*8,vy:-4-Math.random()*8,s:1+Math.random()*2});
+ for(let k=0;k<26;k++){const a=Math.random()*6.283,d=4+Math.random()*26,x=s.x+Math.cos(a)*d,z=s.z+Math.sin(a)*d;if(landOK2(x,z))gloam.tents.push({x:Math.floor(x)+.5,z:Math.floor(z)+.5,n:5+(Math.random()*4|0),ph:Math.random()*6})}
+ pl.x=s.x+.5;pl.z=s.z+2.5;if(!landOK2(pl.x,pl.z)){pl.z=s.z+.5;pl.x=s.x+2.5}if(!landOK2(pl.x,pl.z)){pl.x=s.x+.5;pl.z=s.z+.5;unstick()}pl.h=pl.y=hOf(pl.x,pl.z);pl.px=pl.x;pl.pz=pl.z;pl.dir='up';
+ hp=HPMAX;drawHearts();if(S173.a)despawn173();
+}
+function leaveGloam2(){if(!gloam)return;mobs=[];const{rx,rz}=gloam;gloam=null;pl.x=rx+.5;pl.z=rz+1.5;unstick();pl.h=pl.y=hOf(pl.x,pl.z);pl.px=pl.x;pl.pz=pl.z;hp=HPMAX;drawHearts();S173.timer=Math.max(S173.timer,90)}
+function dimCut(col,inT,act,title,sub){keys.clear();cut={kind:'dim',t:0,col,inT,act,title,sub}}
+function diveAbyss2(o){SFX.whoosh();const[fw,fd]=fp(o);dimCut('#12001f',1.2,()=>enterGloam2(o.x+fw/2,o.z+fd/2),'THE GLOAM','A dark mirror of your world. Survive — and find the red rift to escape.')}
+function escapeGloam2(){SFX.whoosh();dimCut('#3a0010',.6,()=>{leaveGloam2();toast('You tumble back out into your own world.',3200)},'','')}
+function hurt2(n){if(creative||cut||!gloam)return;hp=Math.max(0,hp-n);regenT=7;SFX.hurt();flashHurt();drawHearts();
+ if(hp<=0)dimCut('#2a0008',.9,()=>{leaveGloam2();toast('You blacked out… and woke up back in your own world.',4200)},'YOU BLACKED OUT','The Gloam spat you back out.')}
+function abyssTarget2(){if(gloam)return null;let best=null,bd=11;for(const o of ABYSS2){const[fw,fd]=fp(o),d=Math.hypot(pl.x-o.x-fw/2,pl.z-o.z-fd/2);if(d<bd){bd=d;best={kind:'abyss',o,label:'Dive into the Abyss…'}}}return best}
+function updateGloam2(dt){
+ const G=gloam;G.t+=dt;G.tentT-=dt;
+ for(const tn of G.tents){const d=Math.hypot(pl.x-tn.x,pl.z-tn.z);if(d<.85){pl.slow=1.3;if(G.tentT<=0){G.tentT=1.1;hurt2(1);if(!G.told.t){G.told.t=1;toast('🐙 Sticky tentacles grab your legs! Move away to break free.',3400)}}}}
+ G.tents=G.tents.filter(tn=>Math.hypot(pl.x-tn.x,pl.z-tn.z)<45);
+ while(G.tents.length<24){const a=Math.random()*6.283,d=16+Math.random()*16,x=pl.x+Math.cos(a)*d,z=pl.z+Math.sin(a)*d;if(!landOK2(x,z)){if(Math.random()<.5)break;continue}G.tents.push({x:Math.floor(x)+.5,z:Math.floor(z)+.5,n:5+(Math.random()*4|0),ph:Math.random()*6})}
+ const want={hound:4,stalker:2,bat:4};G.spawnT-=dt;
+ if(G.spawnT<=0){G.spawnT=2.3;for(const k in want)if(mobs.filter(m=>m.kind===k).length<want[k]){const m=spawnMob2(k);if(m&&!G.told[k]){G.told[k]=1;toast(`⚠ A ${MOBNAME[k]} is hunting you — press F or click it to fight!`,3200)}break}}
+ for(const m of mobs){const S=MOBSPEC[m.kind];m.t+=dt;m.cd-=dt;m.hitT-=dt;
+  const dx=pl.x-m.x,dz=pl.z-m.z,d=Math.hypot(dx,dz)||1e-3;if(d>45){m.dead=true;continue}
+  let tx,tz,sp=S.sp;if(d<S.aggro){tx=dx/d;tz=dz/d;if(m.kind==='stalker'&&d<6)sp*=1.5}else{const a=Math.sin(m.t*.3+m.x*.1)*3;tx=Math.cos(a);tz=Math.sin(a);sp*=.35}
+  if(m.kb>0){m.kb-=dt;tx=-dx/d;tz=-dz/d;sp=6}
+  if(Math.abs(tx)>.2)m.face=tx>0?1:-1;
+  if(m.kind==='bat'){m.x+=tx*sp*dt;m.z+=tz*sp*dt;m.h+=(hOf(m.x,m.z)-m.h)*Math.min(1,dt*4)}
+  else{const climb=m.kind==='hound'?2.2:1.2,st=(x,z)=>{if(!landOK2(x,z))return false;const h=hOf(x,z);if(h-m.h>climb||m.h-h>5)return false;m.x=x;m.z=z;m.h+=(h-m.h)*Math.min(1,dt*12);return true};
+   if(!st(m.x+tx*sp*dt,m.z+tz*sp*dt)){const s=Math.sin(m.t*.7)>0?1:-1;st(m.x+tz*s*sp*dt,m.z-tx*s*sp*dt)}}
+  if(d<S.reach&&Math.abs(pl.y-m.h)<2.5&&m.cd<=0){m.cd=1.15;hurt2(S.dmg);(m.kind==='bat'?SFX.screech:SFX.growl)()}
+  if(d<20&&Math.random()<dt*.06)(m.kind==='bat'?SFX.screech:SFX.growl)();
+ }
+ mobs=mobs.filter(m=>{if(m.dead&&m.hp<=0)poofs.push({x:Math.floor(m.x),z:Math.floor(m.z),t:0});return !m.dead});
+ regenT-=dt;if(regenT<=0&&hp<HPMAX){hp++;regenT=4;drawHearts()}
+ if(Math.hypot(pl.x-G.rx-.5,pl.z-G.rz-.5)<.75&&!cut)escapeGloam2();
+}
+// F / click: fight creatures in the Gloam, chip at Structure 173 out here
+function dreadHit2(t){
+ if(gloam&&!inside){if(atkT>0)return true;atkT=.28;let best=null,bd=2.5;
+  for(const m of mobs){const dp=Math.hypot(m.x-pl.x,m.z-pl.z);if(dp<bd){bd=dp;best=m}}
+  if(!best){sndNoise(.08,900,600,.15);return true}
+  best.hp--;best.hitT=.3;best.kb=.18;SFX.hit();
+  if(best.hp<=0){best.dead=true;SFX.crumble();gloam.kills++;toast(`☠ ${MOBNAME[best.kind]} destroyed · ${gloam.kills} so far`,1600)}
+  return true}
+ const a=S173.a;if(a&&!inside&&S173.seen&&Math.hypot(a.x-pl.x,a.z-pl.z)<2.6){if(atkT>0)return true;atkT=.25;a.hp--;a.shake=.25;SFX.chip();poofs.push({x:Math.floor(a.x),z:Math.floor(a.z),t:0});
+  if(a.hp<=0){SFX.crumble();despawn173();S173.timer=150+Math.random()*180;toast('💥 You shattered Structure 173… for now.',3600)}else if(a.hp===5)toast('🗿 Keep hitting it — and never turn your back!',2400);return true}
+ return false;
+}
+// ---------- Structure 173: moves only while you face away from it (or it is off-screen) ----------
+const FACE={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+function spawn173(){const f=FACE[pl.dir];for(let t=0;t<30;t++){const sd=(Math.random()-.5)*10,d=15+Math.random()*5,x=pl.x-f[0]*d+f[1]*sd,z=pl.z-f[1]*d+f[0]*sd;if(!landOK2(x,z))continue;
+ S173.a={x,z,h:hOf(x,z),hp:8,moved:0,beat:0,shake:0,attack:false};toast('🗿 You feel like something is watching you…',4200);SFX.scrape();return}S173.timer=8}
+function despawn173(){S173.a=null;S173.near=false;drawHearts()}
+function seen173(a){const sx=VW/2+(a.x-cam.x)*T,sy=VH/2+(a.z-cam.z)*T-a.h*E;if(sx<-T||sx>VW+T||sy<-T*.5||sy>VH+T*3)return false;
+ const f=FACE[pl.dir],dx=a.x-pl.x,dz=a.z-pl.z,d=Math.hypot(dx,dz)||1;return(dx*f[0]+dz*f[1])/d>.15}
+function update173(dt){
+ if(!S173.on||inside||gloam||state==='start'){if(S173.a)despawn173();return}
+ if(cut||state!=='play')return;
+ if(!S173.a){S173.timer-=dt;if(S173.timer<=0)spawn173();return}
+ const a=S173.a,dx=pl.x-a.x,dz=pl.z-a.z,d=Math.hypot(dx,dz);
+ if(d>60){despawn173();S173.timer=40+Math.random()*60;return}
+ a.shake=Math.max(0,a.shake-dt);const seen=seen173(a);S173.seen=seen;S173.near=d<20;
+ if(!seen){let left=Math.min(d-.5,6.5*dt);const ux=dx/d,uz=dz/d;
+  while(left>0){const st=Math.min(.3,left);left-=st;const go=(sx,sz)=>{const nx=a.x+sx*st,nz=a.z+sz*st;if(!landOK2(nx,nz))return false;const h=hOf(nx,nz);if(h-a.h>2.2)return false;a.x=nx;a.z=nz;a.h=h;return true};
+   if(!go(ux,uz)&&!go(ux*.7-uz*.7,uz*.7+ux*.7)&&!go(ux*.7+uz*.7,uz*.7-ux*.7))break;a.moved+=st}
+  a.attack=d<6;if(a.moved>5){a.moved=0;if(d<30)SFX.scrape()}
+  if(Math.hypot(pl.x-a.x,pl.z-a.z)<.8){despawn173();SFX.crumble();dimCut('#e8e4dc',.25,()=>{enterGloam2(pl.x,pl.z)},'IT CAUGHT YOU','Structure 173 dragged you into the Gloam.');return}}
+ a.beat-=dt;if(d<18&&a.beat<=0){a.beat=.35+d/18;SFX.thump(.12+.3*(1-d/18))}
+}
+function set173(on){S173.on=on;$('b173').textContent='🗿 Structure 173: '+(on?'on':'off');try{localStorage.setItem('bx.s173',on?'1':'0')}catch(_){}
+ if(on){S173.timer=20+Math.random()*30;toast('🗿 Structure 173 is loose. It only moves while you face away from it.',4200)}else despawn173()}
+
+// ---------- drawing: creatures, tentacles, the rift, the statue ----------
+function drawStalker(sx,sy,m,t,d){const u=T/16,w=Math.sin(m.t*7)*u*1.5,X=(x,y,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(sx+x*u),Math.round(sy+y*u),Math.ceil(ww*u),Math.ceil(hh*u))};
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(sx,sy-u,6*u,2*u,0,0,7);ctx.fill();
+ X(-3,-20,2,20+w/u*0,'#2b2a30');X(1,-20,2,20,'#2b2a30');X(-4,-33,8,14,'#34323a');X(-6,-33,12,3,'#2b2a30');
+ const reach=d<4?-6:0;X(-7,-32+reach,2,17,'#2b2a30');X(5,-32+reach,2,17,'#2b2a30');
+ X(-3.5,-44,7,11,'#8f8a86');X(-3,-45,6,2,'#77726e');const op=d<5?2+Math.sin(t*.02)*1:0;X(-2.5,-38-op/2,5,1+op,'#ff2a1a');GLOWS.push([sx,sy-37*u,T*.5,0xff2a1a,.5])}
+function drawHound(sx,sy,m,t,d){const u=T/16,s=m.face,w=Math.sin(m.t*15)*u*1.5;ctx.save();ctx.translate(sx,sy);ctx.scale(s,1);const X=(x,y,ww,hh,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x*u),Math.round(y*u),Math.ceil(ww*u),Math.ceil(hh*u))};
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,-u,9*u,2*u,0,0,7);ctx.fill();
+ X(-8,-6+w/u*.3,2,6,'#1c161b');X(-4,-6-w/u*.3,2,6,'#1c161b');X(3,-6+w/u*.3,2,6,'#1c161b');X(6,-6-w/u*.3,2,6,'#1c161b');
+ X(-9,-12,17,7,'#231c22');for(let k=0;k<5;k++)X(-7+k*3,-14-(k%2),1.5,2+(k%2),'#5a2030');X(-12,-11,3,1.5,'#1c161b');
+ X(7,-13,7,6,'#2c2228');const op=d<4?3:1;X(9,-9,5,op,'#ff3a2a');ctx.restore();GLOWS.push([sx+s*11*u,sy-8*u,T*.4,0xff3a2a,.5])}
+function drawBat(sx,sy,m,t){const u=T/16,y=sy-26*u+Math.sin(m.t*3)*3*u,f=Math.sin(m.t*18);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx,sy-u,4*u,1.5*u,0,0,7);ctx.fill();
+ ctx.fillStyle='#2a2026';ctx.beginPath();ctx.moveTo(sx-2*u,y);ctx.lineTo(sx-10*u,y-f*6*u);ctx.lineTo(sx-6*u,y+3*u);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(sx+2*u,y);ctx.lineTo(sx+10*u,y-f*6*u);ctx.lineTo(sx+6*u,y+3*u);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#1a1418';ctx.fillRect(sx-2.5*u,y-2*u,5*u,5*u);ctx.fillStyle='#ff2020';ctx.fillRect(sx-1.5*u,y-u,u,u);ctx.fillRect(sx+.5*u,y-u,u,u);GLOWS.push([sx,y,T*.3,0xff2020,.5])}
+function drawTentacle(sx,sy,tn,t,d){const u=T/16;let x=sx,y=sy;ctx.lineCap='round';for(let k=0;k<tn.n;k++){const a=Math.sin(t*.0014+k*.7+tn.ph)*.45*(d<3?1.8:1),nx=x+Math.sin(a)*5*u,ny=y-5*u;ctx.strokeStyle=k>tn.n-3?'#8a2a5a':(k%2?'#4a1030':'#3a0c26');ctx.lineWidth=Math.max(1.5,(5-k*.45)*u);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(nx,ny);ctx.stroke();x=nx;y=ny}}
+function drawRift2(sx,sy,t){const hh=T*2.6,cx=sx,cy=sy-hh/2,w=T*(.55+Math.sin(t*.006)*.06);ctx.save();
+ let g=ctx.createRadialGradient(cx,cy,2,cx,cy,T*1.8);g.addColorStop(0,'rgba(255,60,100,.6)');g.addColorStop(1,'rgba(255,40,90,0)');ctx.fillStyle=g;ctx.fillRect(cx-T*2,cy-T*2,T*4,T*4);
+ ctx.fillStyle='#ff2a5a';ctx.beginPath();ctx.ellipse(cx,cy,w,hh/2,0,0,7);ctx.fill();ctx.fillStyle='#ff9ab4';ctx.beginPath();ctx.ellipse(cx,cy,w*.5,hh*.44,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,cy,w*.15,hh*.38,0,0,7);ctx.fill();ctx.restore();GLOWS.push([cx,cy,T*2.2,0xff3060,.6])}
+function drawStatue2(sx,sy,a,t){const u=T/16,sh=a.shake?Math.sin(a.shake*90)*u*.6:0;sx+=sh;const X=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(sx+x*u),Math.round(sy+y*u),Math.ceil(w*u),Math.ceil(h*u))};
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(sx,sy-u,8*u,2.4*u,0,0,7);ctx.fill();
+ // folded wings behind
+ ctx.fillStyle='#a5a29b';ctx.beginPath();ctx.moveTo(sx-4*u,sy-30*u);ctx.lineTo(sx-13*u,sy-40*u);ctx.lineTo(sx-11*u,sy-14*u);ctx.lineTo(sx-5*u,sy-12*u);ctx.fill();ctx.beginPath();ctx.moveTo(sx+4*u,sy-30*u);ctx.lineTo(sx+13*u,sy-40*u);ctx.lineTo(sx+11*u,sy-14*u);ctx.lineTo(sx+5*u,sy-12*u);ctx.fill();
+ ctx.strokeStyle='#8a877f';ctx.lineWidth=Math.max(1,u*.7);for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(sx-6*u,sy-(27-k*5)*u);ctx.lineTo(sx-12*u,sy-(36-k*6)*u);ctx.moveTo(sx+6*u,sy-(27-k*5)*u);ctx.lineTo(sx+12*u,sy-(36-k*6)*u);ctx.stroke()}
+ X(-7,-3,14,3,'#77746e');X(-6,-14,12,11,'#8d8a84');X(-5,-23,10,9,'#9c9993');X(-6,-27,12,4,'#8d8a84');for(let k=0;k<4;k++)X(-4.5+k*3,-13,.7,10,'#7a776f');
+ X(-3.5,-34,7,7,'#9c9993');X(-3.5,-35,7,2,'#77746e');
+ if(a.attack){X(-10,-26,4,2,'#77746e');X(6,-26,4,2,'#77746e');X(-12,-27,2,3,'#9c9993');X(10,-27,2,3,'#9c9993');X(-2.5,-32,1.6,1.4,'#1a1816');X(1,-32,1.6,1.4,'#1a1816');X(-1.5,-29.5,3,1.5,'#231f1c')}
+ else{X(-6,-30,3,6,'#77746e');X(3,-30,3,6,'#77746e');X(-3.5,-33,3.2,4,'#9c9993');X(.3,-33,3.2,4,'#9c9993')}}
+function drawVortex2(cx,cy,t){ctx.save();for(let k=0;k<3;k++){const a=t*.0025+k*2.09;ctx.strokeStyle=k?'rgba(155,60,255,.7)':'rgba(220,170,255,.9)';ctx.lineWidth=Math.max(1.5,T/12);ctx.beginPath();ctx.ellipse(cx,cy,T*(1.6-k*.4),T*(.8-k*.2),0,a,a+3.6);ctx.stroke()}ctx.fillStyle='rgba(10,0,20,.75)';ctx.beginPath();ctx.ellipse(cx,cy,T*.6,T*.3,0,0,7);ctx.fill();ctx.restore();GLOWS.push([cx,cy,T*2.4,0x9b3cff,.35])}
+// gather the extra sprites for this frame (sorted together with trees and buildings)
+function prepExtra2(t){EXTRA2.length=0;GLOWS.length=0;if(inside)return;
+ const at=(x,z,h)=>[x,z,h];
+ if(gloam){const G=gloam;EXTRA2.push({z:G.rz+.5,draw:(ox,oz)=>drawRift2(ox+(G.rx+.5)*T,oz+(G.rz+.5)*T-hOf(G.rx,G.rz)*E,t)});
+  for(const tn of G.tents)EXTRA2.push({z:tn.z,draw:(ox,oz)=>drawTentacle(ox+tn.x*T,oz+tn.z*T-hOf(tn.x,tn.z)*E,tn,t,Math.hypot(pl.x-tn.x,pl.z-tn.z))});
+  for(const m of mobs){if(m.hitT>0&&Math.floor(m.hitT*24)%2)continue;const d=Math.hypot(pl.x-m.x,pl.z-m.z);EXTRA2.push({z:m.z,draw:(ox,oz)=>{const sx=ox+m.x*T,sy=oz+m.z*T-m.h*E;m.kind==='stalker'?drawStalker(sx,sy,m,t,d):m.kind==='hound'?drawHound(sx,sy,m,t,d):drawBat(sx,sy,m,t)}})}}
+ const a=S173.a;if(a)EXTRA2.push({z:a.z,draw:(ox,oz)=>drawStatue2(ox+a.x*T,oz+a.z*T-a.h*E,a,t)});
+}
+function drawGlows2(){ctx.save();ctx.globalCompositeOperation='lighter';for(const[x,y,r,c,al]of GLOWS){if(x<-r||y<-r||x>VW+r||y>VH+r)continue;const g=ctx.createRadialGradient(x,y,0,x,y,r),cc=hex(c);g.addColorStop(0,cc+Math.round((al||.5)*255).toString(16).padStart(2,'0'));g.addColorStop(1,cc+'00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.restore()}
+function gloamOverlay2(dt){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='#5a4874';ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over';
+ const v=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.7);v.addColorStop(0,'rgba(5,0,12,0)');v.addColorStop(1,'rgba(5,0,12,.85)');ctx.fillStyle=v;ctx.fillRect(0,0,VW,VH);
+ ctx.fillStyle='rgba(210,170,255,.8)';for(const p of gloam.spores){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y<-5){p.y=VH+5;p.x=Math.random()*VW}if(p.x<-5)p.x=VW+5;if(p.x>VW+5)p.x=-5;ctx.fillRect(p.x,p.y,p.s,p.s)}ctx.restore()}
+function updateDread2(dt){
+ let kapV=0;
+ if(KAPO){if(inside)kapV=inside.obj===KAPO?.95:0;else{const d=Math.hypot(pl.x-KAPO.x-4.5,pl.z-KAPO.z-4.5);kapV=Math.pow(clamp(1-d/120,0,1),1.4)*.9;if(d<45&&!kapToldNear&&state==='play'){kapToldNear=true;toast('🌑 A deep pulse throbs in your chest… the Tower of Kapwuk is near.',4200)}}}
+ sndUpdate(dt,state==='play'||cut?kapV:0,gloam&&state==='play'?.55:0);
+ if(gloam&&state==='play'&&!cut&&!inside)updateGloam2(dt);
+ update173(dt);if(pl.slow>0)pl.slow-=dt;atkT-=dt;
+}
+$('b173').onclick=()=>set173(!S173.on);$('bSnd').onclick=()=>setSound(!SND.on);
+$('b173').textContent='🗿 Structure 173: '+(S173.on?'on':'off');$('bSnd').textContent='🔊 Sound: '+(SND.on?'on':'off');
+
 // ---------- main loop ----------
 let last=0,hudT=0;
 function frame(t){
  requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(state==='start'||!W){return}
  if(state==='play'&&!cut){step(dt);target=findTarget();autoTriggers();checkLift2()}else target=null;
+ updateDread2(dt);
  if(cut)updateCut(dt);
  if(state==='play'){clockMin+=dt*timeSpeed;if(clockMin>=24*60){clockMin-=24*60;day++}}
  const savedT=T,savedE=E;
@@ -1170,6 +1507,7 @@ function frame(t){
  if(inside&&cam.fx===undefined){const g=inside.floors[floorI],hw=VW/2/T,hh=VH/2/T;cam.x=g.W<=hw*2?g.W/2:clamp(cam.x,hw,g.W-hw);cam.z=g.D+1<=hh*2?g.D/2:clamp(cam.z,hh-1,g.D+1-hh)}
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=inside?'#0c0a08':'#1d2a1a';ctx.fillRect(0,0,VW,VH);
  LIGHTS.length=0;
+ prepExtra2(t);
  const o=inside?drawFloor(inside.floors[floorI],cam.x,cam.z,t):drawOutdoors(cam.x,cam.z,t);
  // hover / target highlight
  hover=(state==='play'&&!cut&&!isTouch)?tileAtScreen(mouse.x,mouse.y):null;const ht=hover&&near(hover)?hover:(isTouch?facingTile():null);
@@ -1178,12 +1516,16 @@ function frame(t){
  // lighting
  const psx=VW/2+(pl.x-cam.x)*T,psy=VH/2+(pl.z-cam.z)*T-pl.h*E-T*.8;
  if(inside)drawLights(inside.amb,[...LIGHTS,[psx,psy,3.5,0xfff0c0]],'#0a0614');
+ else if(gloam){gloamOverlay2(dt);drawLights(.62,[[psx,psy,5.5,0xb080ff],[o.ox+(gloam.rx+.5)*T,o.oz+(gloam.rz+.5)*T-hOf(gloam.rx,gloam.rz)*E-T,6,0xff3060]],'#05010a')}
  else{const dk=darkness();drawLights(dk,[[psx,psy,4.5,0xffd890]],'#0a1030')}
+ if(!inside)drawGlows2();
  T=savedT;E=savedE;
  // HUD
  const pr=$('prompt');if(target&&!cut){pr.innerHTML=`<kbd>${isTouch?'Enter':'E'}</kbd>${target.label}`;pr.style.display='block'}else pr.style.display='none';
  hudT-=dt;if(hudT<=0){hudT=.25;const hh=Math.floor(clockMin/60),mm=Math.floor(clockMin%60);$('clock').innerHTML=`Day ${day}<br>${((hh+11)%12)+1}:${String(mm).padStart(2,'0')} ${hh<12?'AM':'PM'}`;
-  if(inside){$('hudA').innerHTML=`<b>${inside.title}</b>`;$('hudB').textContent=`inside ${nameOf(inside.obj)}${inside.floors.length>1?` · floor ${floorI+1}/${inside.floors.length}`:''}${creative?' · Creative':''}`}
+  drawHearts();
+  if(gloam&&!inside){$('hudA').innerHTML='<b>The Gloam</b> · find the red rift';$('hudB').textContent=`${gloam.kills} creatures destroyed`}
+  else if(inside){$('hudA').innerHTML=`<b>${inside.title}</b>`;$('hudB').textContent=`inside ${nameOf(inside.obj)}${inside.floors.length>1?` · floor ${floorI+1}/${inside.floors.length}`:''}${creative?' · Creative':''}`}
   else{const ix=clamp(Math.floor(pl.x),0,W-1),iz=clamp(Math.floor(pl.z),0,D-1);$('hudA').innerHTML=`<b>${meta.name}</b> · ${BIOMES[B[iz*W+ix]].name}`;$('hudB').textContent=`x ${ix} · y ${iz}${creative?' · Creative':''}`}}
 }
 
