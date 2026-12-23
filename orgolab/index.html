@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrgoLab</title>
-<meta name="claude:search" content="OrgoLab is an organic chemistry study app for JEE. Draw molecules atom by atom and see their IUPAC names live, run JEE reactions such as hydroboration, ozonolysis and Friedel-Crafts on them, read a detailed IUPAC nomenclature rulebook with worked structures, and take nomenclature quizzes by topic and difficulty. Clean, minimal light and dark interface with skeletal structure drawings.">
+<meta name="claude:search" content="OrgoLab is an organic chemistry study app for JEE. Draw molecules atom by atom and see their IUPAC names live, run JEE reactions such as hydroboration, ozonolysis and Friedel-Crafts on them, read detailed theory chapters on IUPAC nomenclature and isomerism (cis/trans, E/Z, R/S, conformations) with worked structures, and take nomenclature quizzes in the Problem Zone by topic and difficulty. Clean, minimal light and dark interface with skeletal structure drawings.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/500.css">
 <style>:root{
   --bg:#f5f5f2;--surface:#fff;--surface2:#fafaf8;--ink:#14161a;--ink2:#4b5058;--muted:#8b9099;--line:#e8e7e2;--line2:#d8d7d1;
@@ -351,10 +351,47 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:26
 }
 @media (max-width:900px){.kbhint{display:none}.rb>*{min-width:0}.tbl{display:block;overflow-x:auto}.exgrid,.exgrid.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.confuse{padding:12px 12px 4px}.confuse ol{padding-left:16px}.anatomy{flex-wrap:wrap}}
 @media (max-width:560px){.nav{margin-left:0;gap:0}.nav .lg{display:none}.nav .sm{display:inline}.logo span{display:none}.qpic{height:230px}.anatomy{font-size:26px}}
+
+/* stereo */
+.stbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.stbar .lbl2{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.chipbtn{height:26px;padding:0 10px;border-radius:99px;border:1px solid var(--line2);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink2)}
+.chipbtn:hover{border-color:var(--accent);color:var(--accent)}
+.chipbtn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stinfo{font-size:12.5px;color:var(--muted);margin-left:6px}
+.stinfo b{color:var(--ink2)}
+svg .mol-st rect{fill:var(--surface);stroke:var(--accent);stroke-width:.03}
+svg .mol-st text{fill:var(--accent)}
+svg .mol-st.rs rect{fill:var(--accent)}
+svg .mol-st.rs text{fill:var(--accent-ink)}
+
+.dgrow{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.dg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;color:var(--ink);flex:0 1 auto}
+.dgsvg{width:200px;height:auto;display:block;font-family:var(--font-ui)}
+.dgsvg.wide{width:min(620px,100%)}
+.dg:has(.dgsvg.wide){flex:1 1 100%}
+.prio{font-size:14px;line-height:1.9;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.itree{display:flex;flex-direction:column;align-items:center;gap:12px;margin:14px 0;font-size:13.5px}
+.itree .node{background:var(--surface);border:1.5px solid var(--accent);border-radius:12px;padding:8px 14px;text-align:center;font-weight:700}
+.itree .node.root{background:var(--accent);color:var(--accent-ink)}
+.itree .node small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.itree .node.root small{color:inherit;opacity:.8}
+.itree .kids,.itree .kids2{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%}
+.itree .col{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:220px}
+.itree .node.sm{border-style:dashed}
+.itree .leaves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.itree .leaves span{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 10px;font-weight:600;font-size:12.5px}
+.qagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:16px}
+.qa{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px}
+.qa .q{font-size:14.5px;margin-bottom:8px}
+.qa .a{font-size:14px;color:var(--ink2);background:var(--good-soft);border-radius:10px;padding:8px 10px}
+.qa .reveal{border:1px dashed var(--line2);background:var(--surface2);border-radius:10px;padding:8px;font-size:13px;color:var(--ink2);font-weight:550;width:100%}
+.qa .reveal:hover{border-color:var(--accent);color:var(--accent)}
+.dgsvg.mid{width:300px;max-width:100%}
 </style></head>
 <body>
 <header class="top"><button class="logo" data-go="home"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3l11.3 6.5v13L16 29 4.7 22.5v-13z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.6" fill="var(--accent)"/></svg><span>Orgo<b>Lab</b></span></button>
-<nav class="nav"><button data-go="builder">Builder<span class="lg"> Engine</span></button><button data-go="rulebook">Rule<span class="lg">book</span><span class="sm">s</span></button><button data-go="namezone">Name<span class="lg"> Zone</span><span class="sm">s</span></button></nav>
+<nav class="nav"><button data-go="builder">Builder<span class="lg"> Engine</span></button><button data-go="theory">Theory</button><button data-go="problems">Problem<span class="lg"> Zone</span><span class="sm">s</span></button></nav>
 <span class="sp"></span><button class="iconbtn" id="themeBtn" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg></button></header>
 <main id="app"></main><div class="toast" id="toast"></div>
 <script>
@@ -425,7 +462,9 @@ class Mol {
 /* ---------- SMILES (Kekulé, organic subset) ---------- */
 function parseSMILES(s) {
   s = s.trim();
-  const m = new Mol(); let prev = null, bo = 0; const stack = [], rings = {};
+  const m = new Mol(); let prev = null, bo = 0, dir = null; const stack = [], rings = {};
+  const order = {}; const dirs = []; const chiral = {};
+  const link = (x, y, o, d) => { m.addBond(x, y, o); (order[x] = order[x] || []).push(y); (order[y] = order[y] || []).push(x); if (d) dirs.push({ a: x, b: y, d }); };
   let i = 0;
   while (i < s.length) {
     const c = s[i];
@@ -434,23 +473,30 @@ function parseSMILES(s) {
     if (c === '-') { bo = 1; i++; continue; }
     if (c === '=') { bo = 2; i++; continue; }
     if (c === '#') { bo = 3; i++; continue; }
+    if (c === '/' || c === '\\') { dir = c; bo = bo || 1; i++; continue; }
     if (c === '.') { prev = null; i++; continue; }
     if (/[0-9%]/.test(c)) {
       let num; if (c === '%') { num = s.substr(i + 1, 2); i += 3; } else { num = c; i++; }
-      if (rings[num]) { const r = rings[num]; m.addBond(r.atom, prev, Math.max(bo || 1, r.bo || 1)); delete rings[num]; }
-      else rings[num] = { atom: prev, bo };
-      bo = 0; continue;
+      if (rings[num]) {
+        const r = rings[num]; m.addBond(r.atom, prev, Math.max(bo || 1, r.bo || 1));
+        const ph = order[r.atom].indexOf(r.token); if (ph >= 0) order[r.atom][ph] = prev; (order[prev] = order[prev] || []).push(r.atom);
+        delete rings[num];
+      } else { const token = { ring: num }; rings[num] = { atom: prev, bo, token }; (order[prev] = order[prev] || []).push(token); }
+      bo = 0; dir = null; continue;
     }
-    let el = null;
-    if (c === '[') { const j = s.indexOf(']', i); const inner = s.slice(i + 1, j); el = inner.match(/^(Cl|Br|[A-Z])/)[1]; i = j + 1; }
+    let el = null, chir = null, hBr = 0;
+    if (c === '[') { const j = s.indexOf(']', i); const inner = s.slice(i + 1, j); el = inner.match(/^(Cl|Br|[A-Z])/)[1];
+      const cm = inner.match(/@+/); if (cm) chir = cm[0].length === 2 ? '@@' : '@'; const hm = inner.match(/H(\d?)/); if (hm && el !== 'H') hBr = hm[1] ? +hm[1] : 1; i = j + 1; }
     else if (s.startsWith('Cl', i)) { el = 'Cl'; i += 2; }
     else if (s.startsWith('Br', i)) { el = 'Br'; i += 2; }
     else if ('CNOFI'.indexOf(c) >= 0) { el = c; i++; }
     else throw new Error('Unsupported SMILES character: ' + c);
-    const id = m.addAtom(el);
-    if (prev != null) m.addBond(prev, id, bo || 1);
-    bo = 0; prev = id;
+    const id = m.addAtom(el); order[id] = order[id] || [];
+    if (prev != null) link(prev, id, bo || 1, dir);
+    if (chir) { if (hBr) order[id].push('H'); chiral[id] = chir; }
+    bo = 0; dir = null; prev = id;
   }
+  if (dirs.length || Object.keys(chiral).length) m.stereoSpec = { dirs, chiral: Object.keys(chiral).map(id => ({ id: +id, cw: chiral[id] === '@@', order: order[id] })) };
   return m;
 }
 
@@ -925,12 +971,18 @@ function renderMol(m, opts) {
     return [x1, y1, x2, y2];
   };
   const line = (x1, y1, x2, y2, extra) => `<line x1="${x1.toFixed(3)}" y1="${y1.toFixed(3)}" x2="${x2.toFixed(3)}" y2="${y2.toFixed(3)}"${extra || ''}/>`;
-  let bl = '', hits = '';
+  let bl = '', hits = '', wd = '';
   m.bonds.forEach((bd, bi) => {
     const p = A[bd.a], q = A[bd.b]; if (!p || !q) return;
     const [x1, y1, x2, y2] = shorten(p, q, bd.a, bd.b);
     const L = Math.hypot(x2 - x1, y2 - y1) || 1; const ux = (x2 - x1) / L, uy = (y2 - y1) / L; const nx = -uy, ny = ux;
-    if (bd.o === 1) bl += line(x1, y1, x2, y2);
+    if (bd.o === 1 && bd.st) {
+      const fromA = bd.from === bd.b ? [x2, y2, x1, y1] : [x1, y1, x2, y2];
+      const [sx, sy, ex, ey] = fromA; const LL = Math.hypot(ex - sx, ey - sy) || 1; const px = -(ey - sy) / LL, py = (ex - sx) / LL; const w = 0.13;
+      if (bd.st === 'w') wd += `<polygon points="${sx.toFixed(3)},${sy.toFixed(3)} ${(ex + px * w).toFixed(3)},${(ey + py * w).toFixed(3)} ${(ex - px * w).toFixed(3)},${(ey - py * w).toFixed(3)}"/>`;
+      else { for (let k = 1; k <= 6; k++) { const f = k / 6.4; const cx = sx + (ex - sx) * f, cy = sy + (ey - sy) * f, hw = w * f + 0.015; bl += line(cx + px * hw, cy + py * hw, cx - px * hw, cy - py * hw); } }
+    }
+    else if (bd.o === 1) bl += line(x1, y1, x2, y2);
     else if (bd.o === 2) {
       let ring = null;
       if (ri.ringBonds.has(bd)) { ring = rings.filter(r => r.includes(bd.a) && r.includes(bd.b)).sort((a, b) => a.length - b.length)[0]; }
@@ -958,6 +1010,7 @@ function renderMol(m, opts) {
     if (opts.interactive) hits += `<line class="hit-b" data-b="${bi}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
   });
   s += `<g class="mol-bonds" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round">${bl}</g>`;
+  if (wd) s += `<g class="mol-wedges" fill="currentColor" stroke="currentColor" stroke-width="0.02" stroke-linejoin="round">${wd}</g>`;
   // labels
   const fs = 0.44;
   let lt = '';
@@ -992,6 +1045,11 @@ function renderMol(m, opts) {
       nt += `<text x="${(a.x + ux * r).toFixed(3)}" y="${(a.y + uy * r + 0.11).toFixed(3)}" text-anchor="middle">${opts.numbering[id]}</text>`;
     }
     s += `<g class="mol-num" font-size="0.3" font-family="var(--font-ui)" font-weight="700">${nt}</g>`;
+  }
+  if (opts.stereoLabels && opts.stereoLabels.length) {
+    let st = '';
+    for (const L of opts.stereoLabels) { const w = 0.17 * L.t.length + 0.22; st += `<g class="mol-st${L.rs ? ' rs' : ''}"><rect x="${(L.x - w / 2).toFixed(3)}" y="${(L.y - 0.21).toFixed(3)}" width="${w.toFixed(3)}" height="0.42" rx="0.21"/><text x="${L.x.toFixed(3)}" y="${(L.y + 0.1).toFixed(3)}" text-anchor="middle">${L.t}</text></g>`; }
+    s += `<g font-size="0.28" font-family="var(--font-ui)" font-weight="700">${st}</g>`;
   }
   if (opts.interactive) {
     s += `<g class="hits">${hits}`;
@@ -1028,8 +1086,8 @@ const letters = s => s.replace(/[^a-z]/gi, '').toLowerCase();
 function cmpArr(a, b) { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const x = a[i], y = b[i]; if (x !== y) return (typeof x === 'string' || typeof y === 'string') ? (String(x) < String(y) ? -1 : 1) : x - y; } return a.length - b.length; }
 
 /* ---------- preparation / functional-group perception ---------- */
-function prep(mol, opts) {
-  const ctx = { m: mol, opts, A: {}, nb: {}, H: {}, fgC: {}, groups: [], memo: {} };
+function prep(mol, opts, allow) {
+  const ctx = Object.assign({ m: mol, opts, A: {}, nb: {}, H: {}, fgC: {}, groups: [], memo: {} }, allow || {});
   mol.atoms.forEach(a => { ctx.A[a.id] = a; ctx.nb[a.id] = mol.nbrs(a.id); });
   for (const a of mol.atoms) {
     if (!OL.VAL[a.el]) fail('Element ' + a.el + ' is not supported');
@@ -1045,6 +1103,9 @@ function prep(mol, opts) {
     if (pair === 'CN' && (b.o === 1 || b.o === 3)) continue;
     if ((e1 === 'C' && OL.HALO[e2]) || (e2 === 'C' && OL.HALO[e1])) { if (b.o === 1) continue; }
     if (pair === 'NO' && b.o === 2) continue;
+    if (pair === 'CN' && b.o === 2 && ctx.allowCN) continue;
+    if (pair === 'NN' && b.o === 2 && ctx.allowNN) continue;
+    if (pair === 'NO' && b.o === 1 && ctx.allowCN) continue;
     fail('Bond type ' + e1 + (b.o === 2 ? '=' : b.o === 3 ? '≡' : '–') + e2 + ' is outside this engine (JEE scope)');
   }
   const ri = OL.ringInfo(mol); ctx.ri = ri;
@@ -1682,20 +1743,52 @@ function core(ctx) {
     const labels = ['principal functional group', 'multiple bonds (=, ≡ together)', 'double bond (preferred over triple bond on a tie)', 'substituent prefixes (first point of difference)', 'the substituent cited first alphabetically'];
     reason = { crit: d.i, label: labels[d.i], best: evs[0].tuple[d.i], other: second.tuple[d.i] };
   }
+  const fmtLoc = v => Number.isInteger(v) ? v : Math.floor(v) + 'a';
+  const numberingAlts = evs.filter(e => e !== pick && cmpTuple(e.tuple, pick.tuple).c === 0).map(e => { const o = {}; chosen.atoms.forEach(id => o[id] = fmtLoc(e.loc[id])); return o; });
   const numbering = {};
   if (!(chosen.type === 'fused' && !chosen.sys.fused.nums)) chosen.atoms.forEach(id => { const v = pick.loc[id]; numbering[id] = Number.isInteger(v) ? v : Math.floor(v) + 'a'; });
   return {
-    name: nm.name, numbering, parentAtoms: chosen.atoms.slice(),
+    name: nm.name, numbering, numberingAlts, parentAtoms: chosen.atoms.slice(),
     info: {
       parentType: chosen.type, parentSize: chosen.atoms.length, principal: ctx.principal, principalLabel: ctx.principal ? CLASSLABEL[ctx.principal] : null,
       prefixes: chosen.ent.filter(e => e.kind === 'pre').map(e => ({ name: prefixName(ctx, e).disp, loc: e.at === 'N' ? 'N' : pick.loc[e.at] })),
-      unsat: chosen.unsat.map(b => ({ o: b.o, loc: pick.bl(b) })), reason, nCands: cands.length
+      unsat: chosen.unsat.map(b => ({ o: b.o, loc: pick.bl(b) })), reason, nCands: cands.length,
+      suffixLocs: chosen.ent.filter(e => e.kind === 'suf').map(e => pick.loc[e.at]).sort((a, b) => a - b)
     }
   };
 }
 
 /* ---------- top level ---------- */
+function oximeSites(mol) {
+  return mol.bonds.filter(b => b.o === 2).map(b => {
+    const ea = mol.getAtom(b.a).el, eb = mol.getAtom(b.b).el; if (!((ea === 'C' && eb === 'N') || (ea === 'N' && eb === 'C'))) return null;
+    const c = ea === 'C' ? b.a : b.b, n = c === b.a ? b.b : b.a;
+    const others = mol.nbrs(n).filter(k => k.id !== c); if (others.length !== 1) return null;
+    const o = others[0]; const oa = mol.getAtom(o.id); if (oa.el !== 'O' || o.o !== 1 || mol.nbrs(o.id).length !== 1) return null;
+    return { b, c, n, o: o.id };
+  }).filter(Boolean);
+}
 function nameOne(mol, opts) {
+  // oximes: name the parent carbonyl compound and add "oxime"
+  const ox = oximeSites(mol);
+  if (ox.length) {
+    if (ox.length > 1) fail('Dioximes are outside this engine');
+    const s = ox[0]; const m2 = mol.clone(); m2.removeAtom(s.o); const nA = m2.getAtom(s.n); nA.el = 'O';
+    const r = nameOne(m2, opts); if (!r) return r;
+    return Object.assign({}, r, { name: r.name + ' oxime', info: Object.assign({}, r.info, { oxime: true }) });
+  }
+  // azo compounds R–N=N–R′: substituent names + "diazene"
+  const nn = mol.bonds.find(b => b.o === 2 && mol.getAtom(b.a).el === 'N' && mol.getAtom(b.b).el === 'N');
+  if (nn) {
+    const ra = mol.nbrs(nn.a).filter(k => k.id !== nn.b), rb = mol.nbrs(nn.b).filter(k => k.id !== nn.a);
+    if (ra.length !== 1 || rb.length !== 1 || ra[0].o !== 1 || rb[0].o !== 1) fail('Only R–N=N–R′ azo compounds are covered');
+    const ctx = prep(mol, Object.assign({}, opts), { allowNN: true });
+    const A = nameSub(ctx, nn.a, ra[0].id, 1), Bn = nameSub(ctx, nn.b, rb[0].id, 1);
+    let name;
+    if (A.name === Bn.name) name = (A.complex ? 'bis' : 'di') + A.disp + 'diazene';
+    else { const ps = [A, Bn].sort((x, y) => x.key < y.key ? -1 : 1); name = ps[0].disp + '(' + ps[1].name + ')diazene'; }
+    return { name, numbering: {}, parentAtoms: [nn.a, nn.b], info: { parentType: 'diazene', principal: null } };
+  }
   const ctx = prep(mol, opts);
   if (ctx.principal === 'anhydride') {
     if (ctx.princ.length > 1) fail('Only one anhydride linkage is supported');
@@ -1725,7 +1818,7 @@ function nameOne(mol, opts) {
   return r;
 }
 
-const ALTS = { 'methylbenzene': ['toluene'], 'methoxybenzene': ['anisole'], 'ethenylbenzene': ['styrene', 'vinylbenzene', 'phenylethene'], '1-phenylethanone': ['acetophenone', '1-phenylethan-1-one'], 'diphenylmethanone': ['benzophenone'], 'propanone': ['acetone', 'propan-2-one'], 'aniline': ['benzenamine'], 'benzoic acid': ['benzenecarboxylic acid'], 'benzaldehyde': ['benzenecarbaldehyde'], 'benzonitrile': ['benzenecarbonitrile'], 'benzamide': ['benzenecarboxamide'], 'phenylmethanol': ['benzyl alcohol'], 'ethanoic acid': ['acetic acid'], 'methanoic acid': ['formic acid'], 'methanal': ['formaldehyde'], 'ethanal': ['acetaldehyde'], 'trichloromethane': ['chloroform'], 'ethanenitrile': ['acetonitrile'], 'ethanoic anhydride': ['acetic anhydride'] };
+const ALTS = { 'methylbenzene': ['toluene'], 'methoxybenzene': ['anisole'], 'ethenylbenzene': ['styrene', 'vinylbenzene', 'phenylethene'], '1-phenylethanone': ['acetophenone', '1-phenylethan-1-one'], 'diphenylmethanone': ['benzophenone'], 'propanone': ['acetone', 'propan-2-one'], 'aniline': ['benzenamine'], 'benzoic acid': ['benzenecarboxylic acid'], 'benzaldehyde': ['benzenecarbaldehyde'], 'benzonitrile': ['benzenecarbonitrile'], 'benzamide': ['benzenecarboxamide'], 'phenylmethanol': ['benzyl alcohol'], 'ethanoic acid': ['acetic acid'], 'methanoic acid': ['formic acid'], 'methanal': ['formaldehyde'], 'ethanal': ['acetaldehyde'], 'trichloromethane': ['chloroform'], 'ethanenitrile': ['acetonitrile'], 'ethanoic anhydride': ['acetic anhydride'], 'diphenyldiazene': ['azobenzene'], 'ethanal oxime': ['acetaldoxime', 'acetaldehyde oxime'], 'propanone oxime': ['acetone oxime', 'acetoxime'], 'benzaldehyde oxime': ['benzaldoxime'] };
 
 function name(mol, opts) {
   opts = Object.assign({ common: true, omit: 'jee', retained: true }, opts || {});
@@ -2217,7 +2310,7 @@ function run(rx, m, siteIdx) {
   // tidy if crowded
   let crowded = false; const A = mm.atoms;
   for (let i = 0; i < A.length && !crowded; i++) for (let j = i + 1; j < A.length; j++) if (Math.hypot(A[i].x - A[j].x, A[i].y - A[j].y) < 0.55) { crowded = true; break; }
-  if (crowded || mm.components().length !== m.components().length) OL.layout(mm);
+  if (crowded || mm.components().length !== m.components().length) { if (OL.stereo) OL.stereo.layoutKeep(mm); else OL.layout(mm); }
   return { mol: mm, note: notes.join(' ') };
 }
 
@@ -2879,6 +2972,779 @@ RB.parts[0].count = RB.iupac.length;
 G.OL.RB = RB;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* ===== Theory chapter: Isomerism (JEE Main + Advanced) =====
+   example: [smiles, name, caption, wrongAnswer?, labels?]  labels: 'rs','ez','ct','sa' (comma list) */
+(function (G) {
+'use strict';
+const RB = G.OL.RB;
+const dg = (...specs) => `<div class="dgrow">${specs.map(s => `<div class="dg" data-dg="${s}"></div>`).join('')}</div>`;
+
+RB.parts.push({ id: 'isomerism', title: 'Isomerism', sub: 'Structural, geometrical, optical and conformational isomerism — every JEE pattern, with diagrams and stereo-labelled structures.', count: 0 });
+
+RB.isomerism = [
+{
+  id: 'iso-intro', title: 'What isomers are — the big picture', tag: 'Start here',
+  body: `<p><b>Isomers</b> are different compounds with the <b>same molecular formula</b>. They differ either in how the atoms are connected (<b>structural isomers</b>) or only in how the same connected atoms are arranged in space (<b>stereoisomers</b>).</p>
+  ${dg('tree')}
+  <ol class="steps"><li><b>Same formula?</b> If not, they are not isomers at all.</li><li><b>Same connectivity?</b> If not → structural isomers. Name both; different IUPAC names (ignoring stereo prefixes) means structural isomers.</li>
+  <li><b>Same connectivity, different arrangement:</b> can they interconvert just by rotating about single bonds? Yes → <b>conformers</b>. No → <b>configurational</b> stereoisomers (geometrical or optical).</li>
+  <li>Configurational: <b>mirror images</b> of each other → <b>enantiomers</b>; otherwise → <b>diastereomers</b> (cis/trans isomers are diastereomers too).</li></ol>
+  <p><b>Degree of unsaturation (DoU)</b> tells you what kinds of isomer are possible: DoU = (2C + 2 + N − H − X)/2. DoU = 0 → only chains, alcohols, ethers…; DoU = 1 → one C=C, C=O <i>or</i> a ring; DoU = 4 suggests a benzene ring. The Builder shows DoU for every structure.</p>`,
+  confusions: [
+    { t: 'Molecules drawn differently are not automatically isomers — they may be the same compound drawn twice. Always name both.', ex: [['CC(C)CC', '2-methylbutane', ''], ['CCC(C)C', '2-methylbutane', 'Same compound, drawn from the other end.']] },
+    { t: '<b>Conformers are not counted as isomers</b> in JEE "number of isomers" questions unless the question explicitly asks about conformations — they interconvert at room temperature.' }
+  ]
+},
+{
+  id: 'chain', title: 'Chain isomerism', tag: 'Structural',
+  body: `<p>Chain (skeletal) isomers differ in the <b>carbon skeleton</b> — straight vs branched — while the functional group stays the same type and, where possible, at the same kind of position.</p>`,
+  examples: [['CCCCC', 'pentane', 'n-pentane, bp 36 °C'], ['CC(C)CC', '2-methylbutane', 'isopentane, bp 28 °C'], ['CC(C)(C)C', '2,2-dimethylpropane', 'neopentane, bp 9.5 °C'],
+    ['CCCCO', 'butan-1-ol', ''], ['CC(C)CO', '2-methylpropan-1-ol', 'Chain isomer of butan-1-ol.'], ['CCCC=O', 'butanal', ''], ['CC(C)C=O', '2-methylpropanal', '']],
+  confusions: [
+    { t: 'More branching → smaller surface area → weaker London forces → <b>lower boiling point</b> (pentane > isopentane > neopentane). Melting point does not follow this simply: neopentane melts higher (−16.6 °C) than n-pentane (−130 °C) because its compact, symmetrical molecules pack well.' },
+    { t: 'Butan-1-ol vs butan-2-ol is <b>position</b> isomerism, not chain isomerism — the skeleton is the same straight chain.', ex: [['CCCCO', 'butan-1-ol', ''], ['CC(O)CC', 'butan-2-ol', 'Position isomer.']] }
+  ]
+},
+{
+  id: 'position', title: 'Position isomerism', tag: 'Structural',
+  body: `<p>Same skeleton and same functional group, but the group (or multiple bond, or substituent) sits at a <b>different position</b>.</p>`,
+  examples: [['CCCO', 'propan-1-ol', ''], ['CC(O)C', 'propan-2-ol', ''], ['C=CCC', 'but-1-ene', ''], ['CC=CC', 'but-2-ene', 'Shown without stereo.'],
+    ['ClC1=CC=CC=C1Cl', '1,2-dichlorobenzene', 'ortho'], ['ClC1=CC=CC(Cl)=C1', '1,3-dichlorobenzene', 'meta'], ['ClC1=CC=C(Cl)C=C1', '1,4-dichlorobenzene', 'para'],
+    ['CC(=O)CCC', 'pentan-2-one', 'Also a metamer of pentan-3-one (see Metamerism).'], ['CCC(=O)CC', 'pentan-3-one', '']],
+  confusions: [
+    { t: 'Disubstituted benzenes with two identical groups have exactly <b>three</b> position isomers (o, m, p); with three identical groups, also three (1,2,3-, 1,2,4-, 1,3,5-).', ex: [['CC1=CC=CC=C1C', '1,2-dimethylbenzene', 'o-xylene'], ['CC1=CC=CC(C)=C1', '1,3-dimethylbenzene', 'm-xylene'], ['CC1=CC=C(C)C=C1', '1,4-dimethylbenzene', 'p-xylene']] }
+  ]
+},
+{
+  id: 'functional', title: 'Functional isomerism', tag: 'Structural',
+  body: `<p>Same formula, <b>different functional groups</b>. The pairs JEE asks about again and again:</p>
+  <table class="tbl"><thead><tr><th>General formula</th><th>Functional isomers</th></tr></thead><tbody>
+  <tr><td>CₙH₂ₙ₊₂O</td><td>alcohols ⇄ ethers</td></tr><tr><td>CₙH₂ₙO</td><td>aldehydes ⇄ ketones ⇄ unsaturated alcohols/ethers ⇄ cyclic alcohols/ethers</td></tr>
+  <tr><td>CₙH₂ₙO₂</td><td>carboxylic acids ⇄ esters (⇄ hydroxy-carbonyls)</td></tr><tr><td>CₙH₂ₙ₋₂</td><td>alkynes ⇄ dienes ⇄ cycloalkenes ⇄ bicycloalkanes</td></tr>
+  <tr><td>CₙH₂ₙ</td><td>alkenes ⇄ cycloalkanes (ring–chain)</td></tr><tr><td>CₙH₂ₙ₊₃N</td><td>1° ⇄ 2° ⇄ 3° amines</td></tr>
+  <tr><td>C₇H₈O (aromatic)</td><td>cresols ⇄ benzyl alcohol ⇄ anisole</td></tr></tbody></table>`,
+  examples: [['CCO', 'ethanol', 'C₂H₆O alcohol'], ['COC', 'methoxymethane', 'C₂H₆O ether'], ['CCC=O', 'propanal', 'C₃H₆O'], ['CC(C)=O', 'propanone', 'C₃H₆O'], ['C=CCO', 'prop-2-en-1-ol', 'C₃H₆O'], ['OC1CC1', 'cyclopropanol', 'C₃H₆O'],
+    ['CCC(=O)O', 'propanoic acid', 'C₃H₆O₂'], ['COC(C)=O', 'methyl ethanoate', 'C₃H₆O₂'], ['CCOC=O', 'ethyl methanoate', 'C₃H₆O₂'], ['C#CCC', 'but-1-yne', 'C₄H₆'], ['C=CC=C', 'buta-1,3-diene', 'C₄H₆'], ['C1=CCC1', 'cyclobutene', 'C₄H₆'],
+    ['CCCN', 'propan-1-amine', '1° amine, C₃H₉N'], ['CNCC', 'N-methylethanamine', '2° amine'], ['CN(C)C', 'N,N-dimethylmethanamine', '3° amine'], ['CC1=CC=CC=C1O', '2-methylphenol', 'C₇H₈O phenol'], ['OCC1=CC=CC=C1', 'phenylmethanol', 'C₇H₈O alcohol'], ['COC1=CC=CC=C1', 'methoxybenzene', 'C₇H₈O ether']],
+  confusions: [
+    { t: 'Methyl ethanoate and ethyl methanoate are <b>metamers</b> of each other but <b>functional isomers</b> of propanoic acid. One pair of molecules can be described by more than one type — JEE asks for the most specific relationship.', ex: [['COC(C)=O', 'methyl ethanoate', ''], ['CCOC=O', 'ethyl methanoate', '']] },
+    { t: 'Prop-2-en-1-ol and propanal are functional isomers, but propanal and prop-1-en-1-ol are <b>tautomers</b> (they interconvert by H-shift).' }
+  ]
+},
+{
+  id: 'metamer', title: 'Metamerism', tag: 'Structural',
+  body: `<p>Metamers have the <b>same functional group</b> but <b>different alkyl groups on either side of it</b>. It is possible only for groups that have two sides: ethers (–O–), thioethers, secondary/tertiary amines (–NH–), ketones (–CO–) and esters (–COO–).</p>`,
+  examples: [['CCOCC', 'ethoxyethane', 'C₂H₅–O–C₂H₅'], ['COCCC', '1-methoxypropane', 'CH₃–O–C₃H₇'], ['COC(C)C', '2-methoxypropane', 'CH₃–O–CH(CH₃)₂'],
+    ['CCC(=O)CC', 'pentan-3-one', 'C₂H₅–CO–C₂H₅'], ['CC(=O)CCC', 'pentan-2-one', 'CH₃–CO–C₃H₇'], ['CCNCC', 'N-ethylethanamine', 'C₂H₅–NH–C₂H₅'], ['CNCCC', 'N-methylpropan-1-amine', 'CH₃–NH–C₃H₇']],
+  confusions: [
+    { t: '1-Methoxypropane and 2-methoxypropane are metamers of ethoxyethane, but with each other they are <b>position</b> (or chain) isomers — the same groups (CH₃ and C₃H₇) on each side, differently attached.', ex: [['COCCC', '1-methoxypropane', ''], ['COC(C)C', '2-methoxypropane', '']] },
+    { t: 'Alcohols cannot show metamerism (–OH has only one side).' }
+  ]
+},
+{
+  id: 'tautomer', title: 'Tautomerism', tag: 'Structural (dynamic)',
+  body: `<p>Tautomers are structural isomers that <b>interconvert rapidly</b> by migration of a proton (and shift of a double bond), and exist together in <b>dynamic equilibrium</b>. The most important type is <b>keto–enol tautomerism</b>:</p>
+  <p style="font-size:17px;text-align:center"><b>–CH–C(=O)–</b> (keto) ⇌ <b>–C=C(–OH)–</b> (enol)</p>
+  <ul><li><b>Condition:</b> the carbonyl compound must have at least one <b>α-hydrogen</b> (on a carbon next to C=O). Benzaldehyde, HCHO and (CH₃)₃C–CHO show no keto–enol tautomerism.</li>
+  <li>For simple aldehydes and ketones the <b>keto form dominates</b> (acetone has far less than 0.01 % enol) because C=O is stronger than C=C.</li>
+  <li><b>Enol content rises</b> when the enol is stabilised by conjugation, intramolecular H-bonding or aromaticity: pentane-2,4-dione is about 80 % enol (neat), phenol is ~100 % enol (aromatic).</li>
+  <li>Polar protic solvents (water) favour the keto form of 1,3-dicarbonyls; non-polar solvents favour the H-bonded enol.</li>
+  <li>Other types: nitro ⇌ aci-nitro (R–CH₂–NO₂ ⇌ R–CH=NO–OH), imine ⇌ enamine, nitroso ⇌ oxime.</li></ul>
+  <p><b>Ranking enol content (JEE favourite):</b> phenol (aromatic) &gt; 1,3-diketones (e.g. pentane-2,4-dione) &gt; β-keto esters (ethyl acetoacetate) &gt; malonic esters &gt; simple ketones &gt; simple esters.</p>`,
+  examples: [['CC(=O)C', 'propanone', 'Keto (≈100 %)'], ['CC(O)=C', 'prop-1-en-2-ol', 'Enol (trace)'], ['CC(=O)CC(C)=O', 'pentane-2,4-dione', 'Keto (~20 %)'], ['CC(O)=CC(C)=O', '(Z)-4-hydroxypent-3-en-2-one', 'Enol (~80 %): conjugated and H-bonded', null, 'ez'],
+    ['CCC=O', 'propanal', 'Keto'], ['CC=CO', 'prop-1-en-1-ol', 'Enol']],
+  confusions: [
+    { t: '<b>Tautomers are real, separate compounds</b> (atoms move). <b>Resonance structures are not</b> — only electrons move, and there is one real molecule. A double-headed arrow ↔ means resonance; equilibrium arrows ⇌ mean tautomerism.' },
+    { t: 'Counting enol forms: each distinct α-carbon gives an enol. Butan-2-one has two different α-carbons → two enols (one of which shows cis/trans).', ex: [['CC(=O)CC', 'butan-2-one', 'α-carbons: CH₃ and CH₂'], ['C=C(O)CC', 'but-1-en-2-ol', 'Enol towards CH₃'], ['C/C=C(\\O)C', '(Z)-but-2-en-2-ol', 'Enol towards CH₂ (E and Z possible)', null, 'ez']] }
+  ]
+},
+{
+  id: 'ringchain', title: 'Ring–chain isomerism', tag: 'Structural',
+  body: `<p>One isomer is open-chain, the other cyclic — possible whenever DoU ≥ 1. C₃H₆: propene and cyclopropane. C₄H₈: three butenes + cyclobutane + methylcyclopropane.</p>`,
+  examples: [['C=CC', 'propene', ''], ['C1CC1', 'cyclopropane', ''], ['C=CCC', 'but-1-ene', ''], ['C=C(C)C', '2-methylprop-1-ene', ''], ['C1CCC1', 'cyclobutane', ''], ['CC1CC1', 'methylcyclopropane', ''],
+    ['C=CCO', 'prop-2-en-1-ol', 'C₃H₆O open chain'], ['OC1CC1', 'cyclopropanol', 'C₃H₆O ring']],
+  confusions: [{ t: 'Ring–chain isomers are also functional isomers in JEE terminology (alkene vs cycloalkane). Either label is accepted; the question usually tells you which list of types to choose from.' }]
+},
+{
+  id: 'counting', title: 'Counting isomers — the numbers to know', tag: 'Counting',
+  body: `<p>Systematic method: (1) find DoU; (2) list every skeleton from longest chain to most branched; (3) place the functional group(s) on every non-equivalent position; (4) add the other functional classes; (5) for "total isomers", add geometrical and optical isomers.</p>
+  <table class="tbl"><thead><tr><th>Formula</th><th>Structural isomers</th><th>Including stereoisomers</th><th>Notes</th></tr></thead><tbody>
+  <tr><td>C₄H₁₀</td><td>2</td><td>2</td><td>butane, 2-methylpropane</td></tr>
+  <tr><td>C₅H₁₂</td><td>3</td><td>3</td><td></td></tr>
+  <tr><td>C₆H₁₄</td><td>5</td><td>5</td><td></td></tr>
+  <tr><td>C₇H₁₆</td><td>9</td><td>11</td><td>3-methylhexane and 2,3-dimethylpentane are chiral</td></tr>
+  <tr><td>C₃H₆Cl₂</td><td>4</td><td>5</td><td>1,2-dichloropropane is chiral</td></tr>
+  <tr><td>C₄H₉Cl</td><td>4</td><td>5</td><td>2-chlorobutane is chiral</td></tr>
+  <tr><td>C₅H₁₁Cl</td><td>8</td><td>11</td><td>3 chiral isomers</td></tr>
+  <tr><td>C₄H₁₀O</td><td>7 (4 alcohols + 3 ethers)</td><td>8</td><td>butan-2-ol is chiral</td></tr>
+  <tr><td>C₄H₈</td><td>5 (3 alkenes + 2 cyclic)</td><td>6</td><td>but-2-ene: cis + trans</td></tr>
+  <tr><td>C₅H₁₀</td><td>10 (5 alkenes + 5 cyclic)</td><td>13</td><td>pent-2-ene E/Z; trans-1,2-dimethylcyclopropane is chiral (cis is meso)</td></tr>
+  <tr><td>C₃H₆O</td><td>(carbonyls) 2</td><td>—</td><td>propanal, propanone; 9 counting enols/ethers/rings</td></tr>
+  <tr><td>C₈H₁₀ (aromatic)</td><td>4</td><td>4</td><td>ethylbenzene + o/m/p-xylene</td></tr>
+  <tr><td>C₇H₈O (aromatic)</td><td>5</td><td>5</td><td>3 cresols, benzyl alcohol, anisole</td></tr></tbody></table>
+  <p>The seven C₄H₁₀O isomers:</p>`,
+  examples: [['CCCCO', 'butan-1-ol', '1°'], ['CC(O)CC', 'butan-2-ol', '2°, chiral'], ['CC(C)CO', '2-methylpropan-1-ol', '1°'], ['CC(C)(C)O', '2-methylpropan-2-ol', '3°'], ['COCCC', '1-methoxypropane', 'ether'], ['COC(C)C', '2-methoxypropane', 'ether'], ['CCOCC', 'ethoxyethane', 'ether']],
+  confusions: [
+    { t: 'Read the question: "structural isomers" excludes stereoisomers; "total isomers" or "isomers including stereoisomers" includes cis/trans and enantiomers.' },
+    { t: 'A compound with one stereocentre counts as <b>two</b> stereoisomers (a pair of enantiomers), even though it has one structural formula.', ex: [['CC[C@@H](C)Cl', '(R)-2-chlorobutane', '', null, 'rs'], ['CC[C@H](C)Cl', '(S)-2-chlorobutane', '', null, 'rs']] }
+  ]
+},
+{
+  id: 'geometrical', title: 'Geometrical (cis–trans) isomerism', tag: 'Stereo',
+  body: `<p>Arises from <b>restricted rotation</b> — about a C=C, C=N or N=N double bond, or within a ring. Rotating about a π bond would require breaking it (~250 kJ mol⁻¹), so cis and trans forms do not interconvert at room temperature.</p>
+  <p><b>Condition:</b> each atom of the double bond must carry <b>two different groups</b>. If either carbon has two identical groups (e.g. =CH₂ or =C(CH₃)₂), there is no geometrical isomerism.</p>
+  <ul><li><b>cis</b>: identical (or similar) groups on the same side; <b>trans</b>: opposite sides.</li>
+  <li>In rings smaller than eight atoms a ring C=C can only be cis — no isomers. For substituted rings (1,2- or 1,3-disubstituted cycloalkanes), cis/trans describes the two groups on the same / opposite faces of the ring.</li></ul>
+  <table class="tbl"><thead><tr><th>Property</th><th>cis</th><th>trans</th><th>Why</th></tr></thead><tbody>
+  <tr><td>Dipole moment</td><td>higher</td><td>lower (often 0)</td><td>bond dipoles cancel in trans</td></tr>
+  <tr><td>Boiling point</td><td>higher</td><td>lower</td><td>more polar → stronger intermolecular forces</td></tr>
+  <tr><td>Melting point</td><td>lower</td><td>higher</td><td>trans is more symmetrical → packs better in the crystal</td></tr>
+  <tr><td>Stability</td><td>lower</td><td>higher</td><td>less steric strain; lower heat of hydrogenation</td></tr>
+  <tr><td>Solubility in water</td><td>higher</td><td>lower</td><td>polarity</td></tr></tbody></table>
+  <p><b>Number of geometrical isomers</b> for a chain R–(CH=CH)ₙ–R′: if the ends differ, 2ⁿ; if the ends are the same, 2ⁿ⁻¹ + 2^(n/2 − 1) for even n, 2ⁿ⁻¹ + 2^((n−1)/2) for odd n. Hexa-2,4-diene (n = 2, same ends): 2 + 1 = 3; octa-2,4,6-triene (n = 3): 4 + 2 = 6.</p>`,
+  examples: [['C/C=C\\C', '(Z)-but-2-ene', 'cis · bp 3.7 °C, mp −139 °C', null, 'ez,ct'], ['C/C=C/C', '(E)-but-2-ene', 'trans · bp 0.9 °C, mp −106 °C', null, 'ez,ct'],
+    ['Cl/C=C\\Cl', '(Z)-1,2-dichloroethene', 'cis · μ ≈ 1.9 D', null, 'ez,ct'], ['Cl/C=C/Cl', '(E)-1,2-dichloroethene', 'trans · μ = 0', null, 'ez,ct'],
+    ['O=C(O)/C=C\\C(=O)O', '(Z)-but-2-enedioic acid', 'Maleic acid (cis): mp 135 °C, forms an anhydride on heating', null, 'ez,ct'], ['O=C(O)/C=C/C(=O)O', '(E)-but-2-enedioic acid', 'Fumaric acid (trans): mp 287 °C', null, 'ez,ct'],
+    ['C/C=C/C=C/C', '(2E,4E)-hexa-2,4-diene', '', null, 'ez'], ['C/C=C\\C=C/C', '(2Z,4Z)-hexa-2,4-diene', '', null, 'ez'], ['C/C=C\\C=C\\C', '(2Z,4E)-hexa-2,4-diene', 'Only 3 isomers: (2Z,4E) = (2E,4Z)', null, 'ez'],
+    ['C[C@H]1C[C@H]1C', 'cis-1,2-dimethylcyclopropane', 'Both CH₃ wedged: same face', null, 'ct'], ['C[C@H]1C[C@@H]1C', 'trans-1,2-dimethylcyclopropane', 'Opposite faces', null, 'ct']],
+  confusions: [
+    { t: 'No geometrical isomerism when one carbon has two identical groups — a very common trap.', ex: [['C=CCC', 'but-1-ene', 'C1 is =CH₂'], ['CC=C(C)C', '2-methylbut-2-ene', 'C2 carries two CH₃']] },
+    { t: 'Maleic acid gives an anhydride on heating; fumaric acid does not (its COOH groups are too far apart). Chemical test for cis vs trans.' },
+    { t: 'Melting point is the exception: trans is usually higher-melting even though cis is higher-boiling.' }
+  ]
+},
+{
+  id: 'ez', title: 'E/Z notation and the CIP priority rules', tag: 'Stereo',
+  body: `<p>cis/trans only works when the two carbons share a common group. The general system is <b>E/Z</b>: on each carbon of the double bond, rank the two groups by the <b>Cahn–Ingold–Prelog (CIP)</b> rules. If the two higher-priority groups are on the same side → <b>Z</b> (<i>zusammen</i>, together); opposite sides → <b>E</b> (<i>entgegen</i>, opposite).</p>
+  <ol class="steps"><li><b>Rule 1:</b> higher atomic number of the atom directly attached = higher priority (I > Br > Cl > F > O > N > C > H; isotopes: heavier mass first, D > H).</li>
+  <li><b>Rule 2:</b> if tied, list the atoms attached to each of those atoms (three each, H included) in decreasing order and compare at the <b>first point of difference</b>. Move outward one sphere at a time, exploring higher branches first.</li>
+  <li><b>Rule 3:</b> multiple bonds are counted as duplicated atoms: C=O counts as C attached to (O, O); C≡N as (N, N, N); a vinyl CH=CH₂ carbon as (C, C, H).</li></ol>
+  <p><b>Priority order of common groups</b> (verified by OrgoLab's CIP engine):</p>
+  <p class="prio">–I &gt; –Br &gt; –Cl &gt; –F &gt; –OCOCH₃ &gt; –OCH₃ &gt; –OH &gt; –NO₂ &gt; –NHCH₃ &gt; –NH₂ &gt; –CCl₃ &gt; –COCl &gt; –COOCH₃ &gt; –COOH &gt; –CONH₂ &gt; –COCH₃ &gt; –CHO &gt; –CH₂OH &gt; –CN &gt; –C₆H₅ &gt; –C≡CH &gt; –C(CH₃)₃ &gt; –CH=CH₂ &gt; –CH(CH₃)₂ &gt; –CH₂CH₃ &gt; –CH₃ &gt; –H</p>
+  <p>Turn on <b>E / Z</b> in the Builder to see the label on every stereogenic double bond.</p>`,
+  examples: [['C/C=C(\\Cl)/Br', '(E)-1-bromo-1-chloroprop-1-ene', 'Br > Cl on C1; CH₃ > H on C2', null, 'ez'], ['CC/C(C)=C(\\C)CC', '(E)-3,4-dimethylhex-3-ene', 'Ethyl > methyl on both carbons', null, 'ez'],
+    ['OC/C=C(\\C)CC', '(E)-3-methylpent-2-en-1-ol', 'Ethyl > methyl; CH₂OH > H', null, 'ez'], ['C/C=C(\\C)Cl', '(E)-2-chlorobut-2-ene', 'cis-methyls, yet E!', null, 'ez,ct'], ['C/C=C(/C)Cl', '(Z)-2-chlorobut-2-ene', 'trans-methyls, yet Z', null, 'ez,ct'],
+    ['O=C(O)/C=C\\C(=O)O', '(Z)-but-2-enedioic acid', 'Maleic acid', null, 'ez']],
+  confusions: [
+    { t: '<b>cis is not always Z, and trans is not always E.</b> cis/trans compares identical groups; E/Z compares the highest-priority groups. Here the two CH₃ groups are cis, but Cl outranks CH₃, so the compound is E.', ex: [['C/C=C(\\C)Cl', '(E)-2-chlorobut-2-ene', 'cis-CH₃/CH₃ but E', null, 'ez,ct']] },
+    { t: 'Priority is decided at the <b>first point of difference</b>, not by the size or total mass of the group: –CH₂OH (O,H,H) beats –C(CH₃)₃ (C,C,C) because O > C at the first atom compared.' },
+    { t: 'Duplicated atoms: –CHO is treated as C(O,O,H) and –COOH as C(O,O,O) — so –COOH > –CHO, and –CH=CH₂ (C,C,H) > –CH(CH₃)₂ (C,C,H)? Tie at the first sphere; at the next, the vinyl CH₂ carries a duplicate C (C,H,H) versus H,H,H for a methyl → vinyl wins.' }
+  ]
+},
+{
+  id: 'synanti', title: 'syn/anti — oximes and azo compounds', tag: 'Stereo',
+  body: `<p>C=N and N=N bonds show geometrical isomerism too. The nitrogen's lone pair acts as the "fourth group", so each N needs only <b>one</b> substituent.</p>
+  <ul><li><b>Aldoximes</b> R–CH=N–OH: <b>syn</b> when the H on carbon and the OH are on the same side; <b>anti</b> when they are on opposite sides. (syn-aldoxime = E, because OH and R are then opposite.)</li>
+  <li><b>Ketoximes</b> R–C(R′)=N–OH: name the group the OH is syn to, e.g. <i>syn-methyl ethyl ketoxime</i> means OH on the same side as CH₃. Modern names use E/Z.</li>
+  <li><b>Azo compounds</b> R–N=N–R′: syn (cis) and anti (trans); trans-azobenzene is the stable form.</li>
+  <li>Aldoximes of HCHO and symmetric ketoximes (acetone oxime) show <b>no</b> isomerism — one end has two identical groups.</li></ul>
+  <p>Turn on <b>syn / anti</b> in the Builder to label C=N and N=N bonds.</p>`,
+  examples: [['O/N=C/C1=CC=CC=C1', 'syn-benzaldehyde oxime', 'H and OH same side = (E)', null, 'sa'], ['O\\N=C/C1=CC=CC=C1', 'anti-benzaldehyde oxime', 'H and OH opposite = (Z)', null, 'sa'],
+    ['O/N=C/C', 'syn-ethanal oxime', '', null, 'sa'], ['O/N=C(/C)CC', 'butan-2-one oxime', 'OH syn to C₂H₅ = (Z)', null, 'sa'],
+    ['C1=CC=C(C=C1)/N=N/C2=CC=CC=C2', 'anti-diphenyldiazene', 'trans-azobenzene', null, 'sa'], ['C1=CC=C(C=C1)/N=N\\C2=CC=CC=C2', 'syn-diphenyldiazene', 'cis-azobenzene', null, 'sa'], ['CC(C)=NO', 'propanone oxime', 'No isomerism — two CH₃ on C']],
+  confusions: [
+    { t: 'Do not mix the conventions: syn/anti in aldoximes refers to <b>H and OH</b>, while E/Z refers to the <b>higher-priority group (R) and OH</b>. So syn = E and anti = Z for aldoximes.', ex: [['O/N=C/C1=CC=CC=C1', '(E)-benzaldehyde oxime', 'Same molecule as syn-benzaldoxime', null, 'ez']] }
+  ]
+},
+{
+  id: 'optical', title: 'Optical isomerism and chirality', tag: 'Stereo',
+  body: `<p>A molecule is <b>chiral</b> if it is not superimposable on its mirror image. The two mirror-image forms are <b>enantiomers</b>. They have identical physical and chemical properties except: (i) they rotate plane-polarised light by equal amounts in opposite directions, and (ii) they react differently with other chiral molecules (enzymes, chiral reagents).</p>
+  <ul><li>The commonest source of chirality is a <b>stereocentre</b> (chiral centre, asymmetric carbon): an sp³ carbon bonded to <b>four different groups</b>, often marked C*.</li>
+  <li>A molecule with a <b>plane of symmetry</b> or a <b>centre of symmetry</b> is achiral (optically inactive), even if it has stereocentres (see meso compounds).</li>
+  <li><b>Dextrorotatory (+ or d)</b> rotates light clockwise; <b>laevorotatory (− or l)</b> anticlockwise. The sign of rotation is measured experimentally and is <b>not</b> related to R/S.</li>
+  <li><b>Specific rotation</b> [α] = α_observed / (l × c), with l in dm and c in g mL⁻¹.</li>
+  <li><b>Racemic mixture</b> (±): 50:50 enantiomers, optically inactive by <b>external compensation</b>. Separating it is <b>resolution</b> (via diastereomeric salts with a chiral acid/base, or enzymes).</li>
+  <li><b>Enantiomeric excess</b> ee = |%R − %S| = (observed [α] / [α] of pure enantiomer) × 100; major enantiomer % = (100 + ee)/2.</li></ul>
+  <p>The Builder marks every stereocentre with ✱ when <b>R / S</b> is on; draw one wedge or dash bond at it to fix the configuration.</p>`,
+  examples: [['CC(O)CC', 'butan-2-ol', 'C2 is a stereocentre (CH₃, C₂H₅, OH, H)', null, 'rs'], ['CC(Cl)CC', '2-chlorobutane', 'Chiral', null, 'rs'], ['CC(O)C(=O)O', '2-hydroxypropanoic acid', 'Lactic acid — chiral', null, 'rs'],
+    ['CC(N)C(=O)O', '2-aminopropanoic acid', 'Alanine — chiral', null, 'rs'], ['CC(O)C', 'propan-2-ol', 'Achiral: two CH₃ groups'], ['CCC(Cl)CC', '3-chloropentane', 'Achiral: two C₂H₅ groups'],
+    ['CCC(C)C(C)C', '2,3-dimethylpentane', 'One stereocentre (C3) — easy to miss', null, 'rs'], ['CC1CCCC1', 'methylcyclopentane', 'Achiral: the two ring paths from C1 are identical']],
+  confusions: [
+    { t: 'Look for <b>four different groups</b>, comparing whole groups, not just the first atom: in 3-chloropentane C3 carries two identical ethyl groups, so it is not a stereocentre.', ex: [['CCC(Cl)CC', '3-chloropentane', 'No stereocentre'], ['CC(Cl)CC', '2-chlorobutane', 'Stereocentre', null, 'rs']] },
+    { t: 'Ring carbons can be stereocentres: the two paths round the ring count as two different groups when they differ.', ex: [['CC1CCCC(C)C1', '1,3-dimethylcyclohexane', 'C1 and C3 are stereocentres', null, 'rs']] },
+    { t: '(+)/(−) and R/S are independent: (R)-glyceraldehyde is (+) but (R)-lactic acid is (−). Never predict the sign of rotation from R/S.' }
+  ]
+},
+{
+  id: 'rs', title: 'Assigning R and S', tag: 'Stereo',
+  body: `<ol class="steps"><li>Rank the four groups on the stereocentre by CIP rules (1 = highest, 4 = lowest).</li>
+  <li>Orient the molecule so that group 4 points <b>away</b> from you (on a dashed bond).</li>
+  <li>Trace 1 → 2 → 3. <b>Clockwise = R</b> (<i>rectus</i>), <b>anticlockwise = S</b> (<i>sinister</i>).</li>
+  <li><b>Shortcut:</b> if the lowest-priority group points <b>towards</b> you (wedge, or a horizontal bond in a Fischer projection), trace 1 → 2 → 3 and <b>reverse</b> the answer.</li>
+  <li><b>Swapping any two groups inverts the configuration</b> (R ↔ S); two swaps restore it.</li></ol>
+  <p>In the drawings below the label is computed by OrgoLab's CIP engine from the wedge/dash bonds — open any example in the Builder and drag atoms to see that R/S depends only on 3D arrangement.</p>`,
+  examples: [['CC[C@@H](C)O', '(R)-butan-2-ol', 'OH > C₂H₅ > CH₃ > H', null, 'rs'], ['CC[C@H](C)O', '(S)-butan-2-ol', 'Its enantiomer', null, 'rs'], ['CC[C@@H](C)Cl', '(R)-2-chlorobutane', '', null, 'rs'],
+    ['F[C@H](Cl)Br', '(R)-bromochlorofluoromethane', 'Br > Cl > F > H', null, 'rs'], ['C([C@H](C=O)O)O', '(R)-2,3-dihydroxypropanal', 'D-(+)-glyceraldehyde', null, 'rs'], ['C([C@@H](C=O)O)O', '(S)-2,3-dihydroxypropanal', 'L-(−)-glyceraldehyde', null, 'rs'],
+    ['C[C@@H](C(=O)O)N', '(S)-2-aminopropanoic acid', 'L-alanine (natural)', null, 'rs'], ['C[C@H](O)C(=O)O', '(S)-2-hydroxypropanoic acid', 'L-(+)-lactic acid (muscle)', null, 'rs']],
+  confusions: [
+    { t: 'R/S does <b>not</b> tell you D/L or (+)/(−). L-alanine is S, but L-cysteine is R (because S outranks O). D/L relate a compound to glyceraldehyde; R/S come from CIP rules.' },
+    { t: 'When a reaction does not touch the stereocentre, the label can still change, because priorities may change — e.g. replacing OH by H changes the ranking. Always re-rank after a reaction.' }
+  ]
+},
+{
+  id: 'fischer', title: 'Fischer projections and D/L', tag: 'Stereo',
+  body: `<p>A Fischer projection draws each stereocentre as a cross: <b>horizontal bonds point towards you</b>, <b>vertical bonds point away</b>. By convention the main chain is vertical with the most oxidised carbon (CHO, COOH) at the top.</p>
+  ${dg('fischer:CHO|H,OH|CH2OH|D-glyceraldehyde|R', 'fischer:CHO|HO,H|CH2OH|L-glyceraldehyde|S', 'fischer:COOH|H2N,H|CH3|L-alanine|S')}
+  <ul><li><b>R/S from Fischer:</b> if the lowest-priority group (usually H) is on a <b>vertical</b> bond, read 1 → 2 → 3 directly; if it is <b>horizontal</b>, read 1 → 2 → 3 and reverse.</li>
+  <li><b>Allowed moves:</b> rotating the projection by 180° in the plane keeps the configuration; rotating by 90° inverts it; swapping any two groups inverts it.</li>
+  <li><b>D/L:</b> compare the bottom-most stereocentre with glyceraldehyde — OH (or NH₂) on the <b>right</b> = D, on the <b>left</b> = L. Natural sugars are D; natural amino acids are L.</li></ul>
+  ${dg('fischer:COOH|H,OH;HO,H|COOH|(2R,3R)-tartaric acid|R,R', 'fischer:COOH|HO,H;H,OH|COOH|(2S,3S)-tartaric acid|S,S', 'fischer:COOH|H,OH;H,OH|COOH|meso-tartaric acid|R,S')}`,
+  confusions: [
+    { t: 'In a Fischer projection the H is usually horizontal, i.e. pointing at you — so the direct reading must be reversed. Forgetting this flips every answer.' },
+    { t: 'meso-Tartaric acid shows its mirror plane in the Fischer projection: both OH on the same side. The (R,R) and (S,S) forms have the OH groups on opposite sides.' }
+  ]
+},
+{
+  id: 'meso', title: 'Diastereomers, meso compounds and counting optical isomers', tag: 'Stereo',
+  body: `<p>With two or more stereocentres, stereoisomers that are <b>not</b> mirror images are <b>diastereomers</b>. Unlike enantiomers they have different physical properties (mp, bp, solubility, [α]) and can be separated by ordinary methods.</p>
+  <p>A <b>meso compound</b> has stereocentres but is <b>achiral</b> because of an internal plane (or centre) of symmetry — it is optically inactive by <b>internal compensation</b>. Its descriptors are always "opposite" (R,S) on symmetrical halves.</p>
+  <table class="tbl"><thead><tr><th>Molecule type (n stereocentres)</th><th>Optically active</th><th>Meso</th><th>Total</th></tr></thead><tbody>
+  <tr><td>Unsymmetrical (ends different)</td><td>2ⁿ</td><td>0</td><td>2ⁿ</td></tr>
+  <tr><td>Symmetrical, n even</td><td>2ⁿ⁻¹</td><td>2^(n/2 − 1)</td><td>2ⁿ⁻¹ + 2^(n/2 − 1)</td></tr>
+  <tr><td>Symmetrical, n odd</td><td>2ⁿ⁻¹ − 2^((n−1)/2)</td><td>2^((n−1)/2)</td><td>2ⁿ⁻¹</td></tr></tbody></table>
+  <p>Tartaric acid (n = 2, symmetrical): 2 active + 1 meso = 3. Pentane-2,3-diol (n = 2, unsymmetrical): 4. 2,3,4-Trihydroxypentanedioic acid (n = 3, symmetrical): 2 active + 2 meso = 4.</p>`,
+  examples: [['[C@@H]([C@H](C(=O)O)O)(C(=O)O)O', '(2R,3R)-2,3-dihydroxybutanedioic acid', 'L-(+)-tartaric acid', null, 'rs'], ['[C@H]([C@@H](C(=O)O)O)(C(=O)O)O', '(2S,3S)-2,3-dihydroxybutanedioic acid', 'D-(−)-tartaric acid', null, 'rs'],
+    ['[C@@H]([C@@H](C(=O)O)O)(C(=O)O)O', '(2R,3S)-2,3-dihydroxybutanedioic acid', 'meso-tartaric acid — achiral', null, 'rs'], ['C[C@@H](Br)[C@@H](C)Br', '(2R,3R)-2,3-dibromobutane', 'Chiral', null, 'rs'], ['C[C@@H](Br)[C@H](C)Br', '(2R,3S)-2,3-dibromobutane', 'meso', null, 'rs'],
+    ['C[C@H]1CCCC[C@@H]1C', '(1S,2S)-1,2-dimethylcyclohexane', 'trans: chiral', null, 'rs'], ['C[C@H]1CCCC[C@H]1C', '(1R,2S)-1,2-dimethylcyclohexane', 'cis: meso', null, 'rs']],
+  confusions: [
+    { t: 'A compound with two stereocentres does not always have four stereoisomers — check for symmetry first. 2,3-Dibromobutane has 3; 2-bromo-3-chlorobutane has 4.' },
+    { t: 'meso and racemic are both optically inactive, for different reasons: meso is a single achiral compound (internal compensation); racemic is a 50:50 mixture of two chiral compounds (external compensation). Only the racemate can be resolved.' },
+    { t: 'cis-1,2-Dimethylcyclohexane is meso even though its chair conformations are chiral — they interconvert rapidly by ring flip into each other\'s mirror images.' }
+  ]
+},
+{
+  id: 'axial', title: 'Chirality without a stereocentre', tag: 'Stereo (Advanced)',
+  body: `<ul><li><b>Allenes</b> (C=C=C): the two terminal π systems are perpendicular, so the end substituents lie in perpendicular planes. If each terminal carbon carries two different groups, the allene is chiral (axial chirality) — e.g. penta-2,3-diene. Open it in 3D to see the twisted geometry.</li>
+  <li><b>Biphenyls with bulky ortho groups</b> cannot rotate about the ring–ring bond (atropisomerism); if each ring is unsymmetrically substituted, the molecule is chiral.</li>
+  <li><b>Spiro compounds</b> with appropriately substituted rings can be chiral for the same reason as allenes.</li>
+  <li>Conversely, molecules with stereocentres can be achiral (meso).</li></ul>`,
+  examples: [['CC=C=CC', 'penta-2,3-diene', 'Chiral allene — no stereocentre'], ['C=C=C', 'propa-1,2-diene', 'Allene with identical end groups: achiral']],
+  confusions: [{ t: 'For allenes with an <b>odd</b> number of cumulated double bonds (C=C=C) the ends are perpendicular → optical isomers possible; with an <b>even</b> number (C=C=C=C, cumulenes) the ends are coplanar → geometrical (cis/trans) isomers instead.' }]
+},
+{
+  id: 'conform', title: 'Conformations of ethane and butane', tag: 'Conformational',
+  body: `<p>Rotation about a C–C σ bond gives infinitely many <b>conformations</b>; the extremes are <b>staggered</b> (bonds 60° apart, most stable) and <b>eclipsed</b> (bonds overlapping, least stable). The <b>dihedral angle</b> is the angle between two bonds on adjacent carbons seen along the C–C axis (Newman projection).</p>
+  ${dg('newman:H,H,H|H,H,H|60|Ethane — staggered', 'newman:H,H,H|H,H,H|8|Ethane — eclipsed')}
+  <p>Ethane's eclipsed form is 12.5 kJ mol⁻¹ higher (torsional strain = repulsion between bonding electron pairs). The barrier is small, so rotation is free at room temperature and the conformers cannot be isolated.</p>
+  ${dg('energy:ethane')}
+  <p><b>Butane</b> (rotating about C2–C3) has four distinct conformations:</p>
+  ${dg('newman:CH3,H,H|CH3,H,H|180|Anti (0 kJ)', 'newman:CH3,H,H|CH3,H,H|60|Gauche (3.8 kJ)', 'newman:CH3,H,H|CH3,H,H|120|Eclipsed (≈16 kJ)', 'newman:CH3,H,H|CH3,H,H|8|Fully eclipsed (≈19 kJ)')}
+  ${dg('energy:butane')}
+  <p>Stability order: <b>anti &gt; gauche &gt; eclipsed &gt; fully eclipsed</b>. Gauche is higher than anti by steric (van der Waals) strain between the CH₃ groups; fully eclipsed adds the largest steric plus torsional strain.</p>`,
+  confusions: [
+    { t: 'In ethylene glycol (HO–CH₂–CH₂–OH) and 2-fluoroethanol the <b>gauche</b> form is more stable than anti because of intramolecular H-bonding / dipole effects — a classic exception.' },
+    { t: 'Gauche butane is chiral, but it is not counted as an optical isomer: it converts into its mirror image (the other gauche form) by rotation.' },
+    { t: 'Conformations are drawn in Newman or sawhorse projections; staggered conformations have dihedral angles of 60°, 180°, 300°; eclipsed ones 0°, 120°, 240°.' }
+  ]
+},
+{
+  id: 'cyclohex', title: 'Conformations of cyclohexane', tag: 'Conformational',
+  body: `<p>Cyclohexane is not flat. Its <b>chair</b> conformation has all C–C–C angles ≈ 111° (almost tetrahedral, no angle strain) and all C–H bonds staggered (no torsional strain).</p>
+  ${dg('chair', 'boat')}
+  <p>Each carbon has one <b>axial</b> bond (parallel to the ring axis, alternately up and down) and one <b>equatorial</b> bond (pointing outwards around the "equator"). A <b>ring flip</b> converts all axial bonds into equatorial bonds and vice versa.</p>
+  <table class="tbl"><thead><tr><th>Conformation</th><th>Relative energy / kJ mol⁻¹</th></tr></thead><tbody><tr><td>Chair</td><td>0 (most stable)</td></tr><tr><td>Twist-boat</td><td>≈ 23</td></tr><tr><td>Boat</td><td>≈ 29 (flagpole H···H strain, eclipsed bonds)</td></tr><tr><td>Half-chair</td><td>≈ 45 (transition state)</td></tr></tbody></table>
+  ${dg('chairflip')}
+  <ul><li>Substituents prefer the <b>equatorial</b> position: an axial group suffers <b>1,3-diaxial interactions</b> with the axial H atoms on C3 and C5 (methyl: 7.3 kJ mol⁻¹, ~95 % equatorial at 25 °C; tert-butyl: so large that the ring is effectively locked).</li>
+  <li><b>Disubstituted rings:</b> cis-1,2 / trans-1,3 / cis-1,4 have one axial + one equatorial group; trans-1,2 / cis-1,3 / trans-1,4 can have both equatorial — the more stable diastereomer.</li></ul>`,
+  confusions: [
+    { t: 'Axial/equatorial are conformational (they swap on ring flip); cis/trans are configurational (they never change without breaking bonds). A cis compound can be (a,e) in one chair and (e,a) in the other.' },
+    { t: 'Order of stability of cyclohexane conformations: chair > twist-boat > boat > half-chair. "Boat is the least stable" is wrong — the half-chair is the energy maximum.' }
+  ]
+},
+{
+  id: 'iso-practice', title: 'Practice — isomerism questions', tag: 'Self-test',
+  qa: [
+    ['How many structural isomers does C₅H₁₂ have?', '3 — pentane, 2-methylbutane, 2,2-dimethylpropane.'],
+    ['How many isomers (including stereoisomers) does C₄H₈ have?', '6 — but-1-ene, (Z)- and (E)-but-2-ene, 2-methylpropene, cyclobutane, methylcyclopropane.'],
+    ['Total isomers of C₅H₁₀ (structural + stereo)?', '13 — 5 alkenes (+1 for pent-2-ene E/Z) and 5 cycloalkanes (+2: trans-1,2-dimethylcyclopropane is a pair of enantiomers; cis is meso).'],
+    ['Number of stereoisomers of 2,3-dibromobutane?', '3 — (2R,3R), (2S,3S) and meso (2R,3S).'],
+    ['Number of stereoisomers of pentane-2,3-diol?', '4 — two pairs of enantiomers (unsymmetrical ends, so no meso).'],
+    ['Which shows geometrical isomerism: but-1-ene, but-2-ene, 2-methylprop-1-ene?', 'Only but-2-ene.'],
+    ['Is 2-chlorobut-2-ene with cis methyl groups E or Z?', 'E — Cl outranks CH₃, so the high-priority groups (Cl and C1-CH₃) are opposite.'],
+    ['Which has the higher melting point: maleic acid or fumaric acid? Higher dipole moment?', 'Fumaric (trans) melts higher (packs better); maleic (cis) has the higher dipole moment.'],
+    ['Number of geometrical isomers of CH₃–CH=CH–CH=CH–CH₃?', '3 — (2E,4E), (2Z,4Z), (2Z,4E); the ends are identical.'],
+    ['Which of these is chiral: propan-2-ol, butan-2-ol, 3-chloropentane?', 'Only butan-2-ol.'],
+    ['A sample of an enantiomer has [α] = +6.0° while the pure enantiomer has +12.0°. What is the ee and the composition?', 'ee = 50 %; 75 % (+) and 25 % (−).'],
+    ['Why is cis-1,2-dimethylcyclohexane optically inactive?', 'It is meso — it has stereocentres (R,S) but an internal mirror plane (on average, via ring flipping).'],
+    ['Most stable conformation of butane? Least stable?', 'Anti is most stable; fully eclipsed (syn, 0°) is least stable.'],
+    ['Which keto–enol pair has the highest enol content: acetone, pentane-2,4-dione, ethyl acetoacetate?', 'Pentane-2,4-dione — its enol is conjugated and stabilised by an intramolecular H-bond.'],
+    ['Methyl propanoate and ethyl ethanoate are what type of isomers?', 'Metamers (same ester group, different alkyl groups on each side).'],
+    ['How many aromatic isomers does C₇H₈O have?', '5 — o-, m-, p-cresol, benzyl alcohol, anisole.']
+  ]
+}
+];
+RB.parts.find(p => p.id === 'isomerism').count = RB.isomerism.length;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ===== Theory diagrams: Newman, energy profiles, chairs, Fischer, trees ===== */
+(function (G) {
+'use strict';
+const OL = G.OL;
+const D2R = Math.PI / 180;
+const t = (x, y, s, o) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${o || 'text-anchor="middle"'} dominant-baseline="central">${s}</text>`;
+const fmt = s => String(s).replace(/(\d+)/g, '<tspan font-size="0.72em" dy="3">$1</tspan><tspan dy="-3"> </tspan>').replace(/<tspan dy="-3"> <\/tspan>$/, '<tspan dy="-3"></tspan>');
+const lab = s => { // subscripts for formulas like CH3
+  let out = '', first = true; const parts = String(s).split(/(\d+)/);
+  for (const p of parts) { if (!p) continue; if (/^\d+$/.test(p)) out += `<tspan font-size="0.72em" dy="3">${p}</tspan><tspan dy="-3"></tspan>`; else out += p; }
+  return out;
+};
+const groupColor = s => /^(H|D)$/.test(s) ? 'var(--ink2)' : /CH3|C2H5|CH|C\d|R/.test(s) ? 'var(--accent)' : /Cl|Br|I|F/.test(s) ? 'var(--el-cl)' : /O/.test(s) ? 'var(--el-o)' : /N/.test(s) ? 'var(--el-n)' : 'var(--ink)';
+
+/* Newman projection. front/back: 3 labels each; dihedral: angle of back group 0 relative to front group 0 */
+function newman(front, back, dih, title) {
+  const W = 190, H = 200, cx = 95, cy = 92, R = 34, L = 62;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="dgsvg">`;
+  const fa = [90, 210, 330].map(a => a * D2R);
+  const ba = [90 + dih, 210 + dih, 330 + dih].map(a => a * D2R);
+  // back bonds (from circle edge)
+  ba.forEach((a, i) => { const x1 = cx + R * Math.cos(a), y1 = cy - R * Math.sin(a), x2 = cx + L * Math.cos(a), y2 = cy - L * Math.sin(a); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`; s += `<g font-size="13" font-weight="600" fill="${groupColor(back[i])}">${t(cx + (L + 13) * Math.cos(a), cy - (L + 13) * Math.sin(a), lab(back[i]))}</g>`; });
+  s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--surface)" stroke="currentColor" stroke-width="2.2"/>`;
+  fa.forEach((a, i) => { const x2 = cx + L * 0.86 * Math.cos(a), y2 = cy - L * 0.86 * Math.sin(a); s += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`; s += `<g font-size="13" font-weight="600" fill="${groupColor(front[i])}">${t(cx + (L * 0.86 + 12) * Math.cos(a), cy - (L * 0.86 + 12) * Math.sin(a), lab(front[i]))}</g>`; });
+  s += `<circle cx="${cx}" cy="${cy}" r="3" fill="currentColor"/>`;
+  if (title) s += `<g font-size="12.5" font-weight="650" fill="var(--ink2)">${t(cx, H - 10, title)}</g>`;
+  return s + '</svg>';
+}
+
+/* butane (or ethane) torsional energy profile */
+function energy(kind) {
+  const W = 620, H = 270, ml = 48, mr = 16, mt = 18, mb = 58; const pw = W - ml - mr, ph = H - mt - mb;
+  let pts, peaks, ymax;
+  if (kind === 'ethane') { const f = p => 6.25 * (1 + Math.cos(3 * p * D2R)); pts = f; ymax = 14; peaks = [[0, 'eclipsed', 12.5], [60, 'staggered', 0], [120, 'eclipsed', 12.5], [180, 'staggered', 0], [240, 'eclipsed', 12.5], [300, 'staggered', 0], [360, 'eclipsed', 12.5]]; }
+  else {
+    // fit V = c0 + c1 cos + c2 cos2 + c3 cos3 through 0:19, 60:3.8, 120:16, 180:0
+    const c = solve4([[1, 1, 1, 1, 19], [1, .5, -.5, -1, 3.8], [1, -.5, -.5, 1, 16], [1, -1, 1, -1, 0]]);
+    pts = p => c[0] + c[1] * Math.cos(p * D2R) + c[2] * Math.cos(2 * p * D2R) + c[3] * Math.cos(3 * p * D2R); ymax = 22;
+    peaks = [[0, 'fully eclipsed (syn)', 19], [60, 'gauche', 3.8], [120, 'eclipsed', 16], [180, 'anti', 0], [240, 'eclipsed', 16], [300, 'gauche', 3.8], [360, 'fully eclipsed', 19]];
+  }
+  const X = p => ml + p / 360 * pw, Y = e => mt + ph - e / ymax * ph;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="dgsvg wide">`;
+  for (let e = 0; e <= ymax; e += kind === 'ethane' ? 4 : 5) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(e)}" y2="${Y(e)}" stroke="var(--line)"/><g font-size="11" fill="var(--muted)">${t(ml - 8, Y(e), e, 'text-anchor="end"')}</g>`;
+  for (let p = 0; p <= 360; p += 60) s += `<g font-size="11" fill="var(--muted)">${t(X(p), H - mb + 14, p + '°')}</g>`;
+  let d = ''; for (let p = 0; p <= 360; p += 3) d += (p ? 'L' : 'M') + X(p).toFixed(1) + ' ' + Y(pts(p)).toFixed(1);
+  s += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.6"/>`;
+  peaks.forEach(([p, n, e], i) => { s += `<circle cx="${X(p)}" cy="${Y(e)}" r="3.5" fill="var(--accent)"/>`; if (i < 4 || kind === 'ethane' && i < 3) s += `<g font-size="11" font-weight="600" fill="var(--ink2)">${t(X(p) + (p === 0 ? 4 : 0), Y(e) - 12, n + ' · ' + e, p === 0 ? 'text-anchor="start"' : 'text-anchor="middle"')}</g>`; });
+  s += `<g font-size="11.5" fill="var(--ink2)">${t(ml + pw / 2, H - 14, 'Dihedral angle between the two CH₃ groups' .replace('the two CH₃ groups', kind === 'ethane' ? 'front and back H' : 'the two CH₃ groups'))}${t(14, mt + ph / 2, 'E / kJ mol⁻¹', 'text-anchor="middle" transform="rotate(-90 14 ' + (mt + ph / 2) + ')"')}</g>`;
+  return s + '</svg>';
+}
+function solve4(M) { // gaussian elimination 4x4 augmented
+  const n = 4; M = M.map(r => r.slice());
+  for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]];
+    for (let r = 0; r < n; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c]; } }
+  return M.map((r, i) => r[n] / r[i]);
+}
+
+/* cyclohexane chair with axial / equatorial bonds */
+const CHAIR = [[0, 0], [52, -26], [104, 0], [156, -26], [208, 0], [156, 26]].map(p => [p[0], p[1]]);
+function chairPts(ox, oy, mirror) { // classic chair: C1 left tip, C4 right tip
+  const P = [[0, 18], [50, 0], [100, 18], [150, 0], [200, 18]];
+  return [[ox + 0, oy + 30], [ox + 55, oy + 8], [ox + 115, oy + 30], [ox + 170, oy + 8], [ox + 115, oy + 50], [ox + 55, oy + 72]].map(p => mirror ? [2 * ox + 170 - p[0], p[1]] : p);
+}
+/* chair drawn by projecting a true 3D chair (so axial/equatorial bonds come out right) */
+function chairGeo(flip, ox, oy, S) {
+  const phi = 0.24, rot = 0.16, h = 0.3;
+  const P = (v) => { const ca = Math.cos(rot), sa = Math.sin(rot); const x = v[0] * ca - v[1] * sa, y = v[0] * sa + v[1] * ca; return [ox + x * S, oy - (v[2] * Math.cos(phi) + y * Math.sin(phi)) * S, y]; };
+  const atoms = [], ax = [], eq = [];
+  for (let i = 0; i < 6; i++) {
+    const th = Math.PI - i * Math.PI / 3, sg = (i % 2 ? 1 : -1) * (flip ? -1 : 1);
+    const v = [Math.cos(th), Math.sin(th), sg * h]; atoms.push(v);
+    ax.push([v[0], v[1], v[2] + sg * 0.5]);
+    const e = [Math.cos(th), Math.sin(th), -sg * 0.2]; const L = Math.hypot(...e) / 0.5; eq.push([v[0] + e[0] / L, v[1] + e[1] / L, v[2] + e[2] / L]);
+  }
+  return { A: atoms.map(P), AX: ax.map(P), EQ: eq.map(P), up: atoms.map(v => v[2] > 0) };
+}
+function ringLines(A) { let r = ''; const order = [0, 1, 2, 3, 4, 5].map(i => [i, (i + 1) % 6]).sort((p, q) => (A[p[0]][2] + A[p[1]][2]) - (A[q[0]][2] + A[q[1]][2])).reverse();
+  for (const [i, j] of order) { const front = A[i][2] + A[j][2] < 0; r += `<line x1="${A[i][0].toFixed(1)}" y1="${A[i][1].toFixed(1)}" x2="${A[j][0].toFixed(1)}" y2="${A[j][1].toFixed(1)}" stroke="currentColor" stroke-width="${front ? 3 : 2.2}" stroke-linecap="round"/>`; } return r; }
+const ln = (a, b, col, w, dash) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w || 2}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+function chair(opts) {
+  opts = opts || {}; const W = 300, H = 230; const G = chairGeo(false, 150, 108, 78);
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="dgsvg mid">` + ringLines(G.A);
+  for (let i = 0; i < 6; i++) {
+    s += ln(G.A[i], G.AX[i], 'var(--el-o)'); s += ln(G.A[i], G.EQ[i], 'var(--el-n)');
+    const dA = G.up[i] ? -9 : 9; s += `<g font-size="11.5" font-weight="700" fill="var(--el-o)">${t(G.AX[i][0], G.AX[i][1] + dA, 'a')}</g>`;
+    const dx = G.EQ[i][0] - G.A[i][0], dy = G.EQ[i][1] - G.A[i][1], L = Math.hypot(dx, dy);
+    s += `<g font-size="11.5" font-weight="700" fill="var(--el-n)">${t(G.EQ[i][0] + dx / L * 9, G.EQ[i][1] + dy / L * 9, 'e')}</g>`;
+  }
+  s += `<g font-size="12.5" font-weight="650" fill="var(--ink2)">${t(W / 2, H - 10, opts.title || 'Chair: a = axial (red), e = equatorial (blue)')}</g>`;
+  return s + '</svg>';
+}
+function boat() {
+  const W = 300, H = 190; const C = [[60, 110], [110, 125], [190, 125], [240, 110], [190, 95], [110, 95]];
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="dgsvg mid">`;
+  const P = [[60, 70], [115, 120], [185, 120], [240, 70], [185, 98], [115, 98]];
+  for (let i = 0; i < 6; i++) { const a = P[i], b = P[(i + 1) % 6]; s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`; }
+  s += `<line x1="60" y1="70" x2="82" y2="34" stroke="var(--el-o)" stroke-width="2"/><line x1="240" y1="70" x2="218" y2="34" stroke="var(--el-o)" stroke-width="2"/>`;
+  s += `<g font-size="12" font-weight="700" fill="var(--el-o)">${t(88, 26, 'H')}${t(212, 26, 'H')}</g><path d="M92 28 Q150 6 208 28" fill="none" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  s += `<g font-size="11.5" fill="var(--warn)" font-weight="600">${t(150, 10, 'flagpole H···H clash')}</g><g font-size="12.5" font-weight="650" fill="var(--ink2)">${t(W / 2, H - 10, 'Boat: eclipsed bonds + flagpole strain')}</g>`;
+  return s + '</svg>';
+}
+function chairFlip() {
+  const W = 640, H = 240; let s = `<svg viewBox="0 0 ${W} ${H}" class="dgsvg wide">`;
+  const L = chairGeo(false, 135, 112, 76), R = chairGeo(true, 520, 112, 76);
+  // substituent carbon: atom 0 (left tip). Left chair: axial (down). Right chair (flipped): equatorial.
+  const k = 0, a3 = 2, a5 = 4;
+  s += ringLines(L.A) + ringLines(R.A);
+  // 1,3-diaxial H atoms on the same side as the axial CH3
+  for (const j of [a3, a5]) { s += ln(L.A[j], L.AX[j], 'var(--warn)', 1.6, '3 3') + `<g font-size="11.5" font-weight="700" fill="var(--warn)">${t(L.AX[j][0], L.AX[j][1] + (L.up[j] ? -9 : 9), 'H')}</g>`; }
+  s += ln(L.A[k], L.AX[k], 'var(--el-o)', 2.4) + `<g font-size="13" font-weight="700" fill="var(--el-o)">${t(L.AX[k][0], L.AX[k][1] + (L.up[k] ? -11 : 11), 'CH₃')}</g>`;
+  const ex = R.EQ[k], dx = ex[0] - R.A[k][0], dy = ex[1] - R.A[k][1], d = Math.hypot(dx, dy);
+  s += ln(R.A[k], ex, 'var(--el-n)', 2.4) + `<g font-size="13" font-weight="700" fill="var(--el-n)">${t(ex[0] + dx / d * 16, ex[1] + dy / d * 10, 'CH₃')}</g>`;
+  s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  s += `<path d="M270 112 L350 112" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/><path d="M350 125 L270 125" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>`;
+  s += `<g font-size="12" font-weight="650" fill="var(--ink2)">${t(310, 98, 'ring flip')}${t(135, H - 12, 'Axial CH₃ (≈5% at 25 °C)')}${t(520, H - 12, 'Equatorial CH₃ (≈95%, 7.3 kJ mol⁻¹ lower)')}</g>`;
+  s += `<g font-size="11" font-weight="600" fill="var(--warn)">${t(135, 18, '1,3-diaxial CH₃···H strain')}</g>`;
+  return s + '</svg>';
+}
+
+/* Fischer projection: rows = [[left,right], ...] top→bottom, with top/bottom groups */
+function fischer(top, rows, bottom, title, notes) {
+  const W = 200, rh = 56, H = 70 + rows.length * rh + 40; const cx = 100;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="dgsvg">`;
+  const y0 = 40; const yN = y0 + rows.length * rh;
+  s += `<line x1="${cx}" y1="${y0 - 14}" x2="${cx}" y2="${yN + 14}" stroke="currentColor" stroke-width="2.2"/>`;
+  s += `<g font-size="13.5" font-weight="650" fill="${groupColor(top)}">${t(cx, y0 - 26, lab(top))}</g><g font-size="13.5" font-weight="650" fill="${groupColor(bottom)}">${t(cx, yN + 27, lab(bottom))}</g>`;
+  rows.forEach((r, i) => { const y = y0 + rh * (i + 0.5); s += `<line x1="${cx - 44}" y1="${y}" x2="${cx + 44}" y2="${y}" stroke="currentColor" stroke-width="2.2"/>`;
+    s += `<g font-size="13.5" font-weight="650" fill="${groupColor(r[0])}">${t(cx - 50, y, lab(r[0]), 'text-anchor="end"')}</g><g font-size="13.5" font-weight="650" fill="${groupColor(r[1])}">${t(cx + 50, y, lab(r[1]), 'text-anchor="start"')}</g>`;
+    if (notes && notes[i]) s += `<g font-size="10.5" font-weight="700" fill="var(--accent-ink)"><rect x="${cx + 6}" y="${y - 20}" width="${notes[i].length * 7 + 8}" height="15" rx="7.5" fill="var(--accent)"/>${t(cx + 10 + notes[i].length * 3.5, y - 12.5, notes[i])}</g>`; });
+  if (title) s += `<g font-size="12.5" font-weight="650" fill="var(--ink2)">${t(cx, H - 8, title)}</g>`;
+  return s + '</svg>';
+}
+
+/* classification tree (HTML) */
+function tree() {
+  return `<div class="itree"><div class="node root">Isomerism<small>same molecular formula</small></div>
+  <div class="kids"><div class="col"><div class="node">Structural<small>different connectivity</small></div><div class="leaves">
+    <span>Chain</span><span>Position</span><span>Functional</span><span>Metamerism</span><span>Tautomerism</span><span>Ring–chain</span></div></div>
+  <div class="col"><div class="node">Stereoisomerism<small>same connectivity, different 3D arrangement</small></div>
+    <div class="kids2"><div class="col"><div class="node sm">Configurational<small>interconvert only by breaking bonds</small></div><div class="leaves"><span>Geometrical (cis/trans, E/Z, syn/anti)</span><span>Optical (enantiomers, diastereomers, meso)</span></div></div>
+    <div class="col"><div class="node sm">Conformational<small>interconvert by rotation about σ bonds</small></div><div class="leaves"><span>Ethane / butane conformers</span><span>Chair / boat cyclohexane</span></div></div></div></div></div></div>`;
+}
+
+function render(spec) {
+  const [kind, ...rest] = spec.split(':'); const arg = rest.join(':');
+  try {
+    if (kind === 'newman') { const [f, b, d, title] = arg.split('|'); return newman(f.split(','), b.split(','), +d, title); }
+    if (kind === 'energy') return energy(arg || 'butane');
+    if (kind === 'chair') return chair({ title: arg || 'Chair: a = axial (red), e = equatorial (blue)' });
+    if (kind === 'boat') return boat();
+    if (kind === 'chairflip') return chairFlip();
+    if (kind === 'fischer') { const [top, rows, bottom, title, notes] = arg.split('|'); return fischer(top, rows.split(';').map(r => r.split(',')), bottom, title, notes ? notes.split(',') : null); }
+    if (kind === 'tree') return tree();
+  } catch (e) { return `<div class="muted">Diagram error: ${e.message}</div>`; }
+  return '';
+}
+OL.diagrams = { render, newman, energy, chair, fischer };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ===== Stereochemistry: CIP priorities, R/S, E/Z, cis/trans, syn/anti ===== */
+(function (G) {
+'use strict';
+const OL = G.OL;
+const ZN = { H: 1, C: 6, N: 7, O: 8, F: 9, Cl: 17, Br: 35, I: 53 };
+const MAXD = 7;
+
+/* ---- CIP hierarchical digraph ---- */
+function node(m, atom, parent, path, d) {
+  const a = m.getAtom(atom); const nd = { z: ZN[a.el] || 0, kids: null, m, atom, parent, path, d };
+  return nd;
+}
+function kids(nd) {
+  if (nd.kids) return nd.kids;
+  const { m, atom, parent, path, d } = nd; const out = [];
+  if (nd.dup || d >= MAXD) { nd.kids = []; return nd.kids; }
+  for (const n of m.nbrs(atom)) {
+    const zz = ZN[m.getAtom(n.id).el] || 0;
+    if (n.id !== parent) {
+      if (path.has(n.id)) out.push({ z: zz, dup: true, kids: [{ z: 0, kids: [] }, { z: 0, kids: [] }, { z: 0, kids: [] }] }); // ring closure duplicate
+      else { const p2 = new Set(path); p2.add(n.id); out.push(node(m, n.id, atom, p2, d + 1)); }
+    }
+    for (let k = 1; k < n.o; k++) out.push({ z: zz, dup: true, kids: [{ z: 0, kids: [] }, { z: 0, kids: [] }, { z: 0, kids: [] }] }); // multiple-bond duplicates
+  }
+  const h = m.hcount(atom); for (let k = 0; k < h; k++) out.push({ z: 1, kids: [] });
+  const el = m.getAtom(atom).el; const val = el === 'N' ? 3 : el === 'O' ? 2 : 4; // pad lone pairs as phantoms so set sizes match
+  while (out.length < val - 1 + (parent == null ? 1 : 0) && el !== 'H') out.push({ z: 0, kids: [] });
+  out.sort((x, y) => cmpNode(y, x));
+  nd.kids = out; return out;
+}
+function cmpNode(A, B, depth) { // >0 if A has priority over B (hierarchical, sphere by sphere)
+  depth = depth || 0;
+  if (A.z !== B.z) return A.z - B.z;
+  let la = [A], lb = [B];
+  for (let d = 0; d < MAXD; d++) {
+    const na = [], nb = [];
+    for (const x of la) na.push(...kids(x).map(k => k)); for (const x of lb) nb.push(...kids(x).map(k => k));
+    // compare groupwise: each parent's kid set in parent order
+    let ia = 0, ib = 0;
+    for (let g = 0; g < la.length; g++) {
+      const ka = kids(la[g]), kb = kids(lb[g]);
+      const L = Math.max(ka.length, kb.length);
+      for (let t = 0; t < L; t++) { const za = ka[t] ? ka[t].z : 0, zb = kb[t] ? kb[t].z : 0; if (za !== zb) return za - zb; }
+    }
+    if (!na.length && !nb.length) return 0;
+    la = na; lb = nb;
+    if (la.length !== lb.length) return la.length - lb.length;
+  }
+  return 0;
+}
+function branch(m, center, nb) { const p = new Set([center, nb]); return node(m, nb, center, p, 1); }
+function hNode() { return { z: 1, kids: [] }; }
+// ranked substituents of an atom (optionally excluding one neighbour); includes implicit H as {h:true}
+function subs(m, atom, exclude) {
+  const out = m.nbrs(atom).filter(n => n.id !== exclude).map(n => ({ id: n.id, o: n.o, br: branch(m, atom, n.id) }));
+  for (let k = 0; k < m.hcount(atom); k++) out.push({ h: true, br: hNode() });
+  return out;
+}
+
+/* ---- geometry helpers (screen y is down; convert to math y-up) ---- */
+function vec(m, c, n, zz) { const A = m.getAtom(c), B = m.getAtom(n); return [B.x - A.x, -(B.y - A.y), zz || 0]; }
+function det3(a, b, c) { return a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+function zOf(m, c, n) { const b = m.getBond(c, n); if (!b || !b.st) return 0; const s = b.st === 'w' ? 1 : -1; return b.from === c ? s : -s; }
+function neighbourVectors(m, c, list) { // list of {id}|{h}
+  const vs = list.map(x => x.h ? null : (() => { const v = vec(m, c, x.id, zOf(m, c, x.id) * 0.9); const L = Math.hypot(v[0], v[1]) || 1; return [v[0] / L, v[1] / L, v[2]]; })());
+  const hi = vs.indexOf(null);
+  if (hi >= 0) { const s = [0, 0, 0]; vs.forEach(v => { if (v) for (let k = 0; k < 3; k++) s[k] += v[k]; }); vs[hi] = [-s[0], -s[1], -s[2]]; }
+  return vs;
+}
+
+/* ---- stereocentres & R/S ---- */
+function isStereocentre(m, c) {
+  const a = m.getAtom(c); if (a.el !== 'C') return null;
+  if (m.nbrs(c).some(n => n.o > 1)) return null;
+  const S = subs(m, c); if (S.length !== 4) return null;
+  if (S.filter(x => x.h).length > 1) return null;
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (cmpNode(S[i].br, S[j].br) === 0) return null;
+  S.sort((x, y) => cmpNode(y.br, x.br));
+  return S; // ranked high → low
+}
+function rsOf(m, c) {
+  const S = isStereocentre(m, c); if (!S) return null;
+  if (!m.nbrs(c).some(n => zOf(m, c, n.id) !== 0)) return { centre: true, d: null };
+  const vs = neighbourVectors(m, c, S);
+  if (vs.some(v => !v || !isFinite(v[0]))) return { centre: true, d: null };
+  const D = det3(sub3(vs[0], vs[3]), sub3(vs[1], vs[3]), sub3(vs[2], vs[3]));
+  if (Math.abs(D) < 1e-3) return { centre: true, d: null };
+  return { centre: true, d: D < 0 ? 'R' : 'S' };
+}
+
+/* ---- double bonds ---- */
+function sideOf(m, a, b, p) { const A = m.getAtom(a), B = m.getAtom(b), P = m.getAtom(p); return Math.sign((B.x - A.x) * (P.y - A.y) - (B.y - A.y) * (P.x - A.x)); }
+function dbCandidates(m) {
+  const ar = OL.rxn ? OL.rxn.aromSet(m) : new Set(); const ri = OL.ringInfo(m); const rings = OL.smallRings(m, ri);
+  return m.bonds.filter(b => {
+    if (b.o !== 2) return false; const ea = m.getAtom(b.a).el, eb = m.getAtom(b.b).el;
+    if (!((ea === 'C' || ea === 'N') && (eb === 'C' || eb === 'N'))) return false;
+    if (ar.has(b.a) && ar.has(b.b)) return false;
+    if (rings.some(r => r.length < 8 && r.includes(b.a) && r.includes(b.b))) return false;
+    if (m.nbrs(b.a).some(n => n.o === 2 && n.id !== b.b) || m.nbrs(b.b).some(n => n.o === 2 && n.id !== b.a)) return false; // cumulated
+    return true;
+  });
+}
+// side info for one end: returns {hi:{id|h}, lo, sideHi} or null if no stereo possible at that end
+function endInfo(m, at, other) {
+  const S = subs(m, at, other);
+  if (S.length === 0) return null;
+  if (S.length === 1) { // N with a lone pair, or C=C end with one H... (C end always has 2)
+    if (S[0].h) return null;
+    return { hi: S[0], lo: { lp: true }, side: sideOf(m, at, other, S[0].id) * 1, all: S };
+  }
+  const c = cmpNode(S[0].br, S[1].br); if (c === 0) return { same: true, all: S };
+  const hi = c > 0 ? S[0] : S[1], lo = c > 0 ? S[1] : S[0];
+  let side;
+  if (!hi.h) side = sideOf(m, at, other, hi.id); else side = -sideOf(m, at, other, lo.id);
+  return { hi, lo, side, all: S };
+}
+function ezOf(m, b) {
+  const A = endInfo(m, b.a, b.b), B = endInfo(m, b.b, b.a);
+  if (!A || !B || A.same || B.same) return null;
+  if (!A.side || !B.side) return { d: null };
+  return { d: A.side === B.side ? 'Z' : 'E' };
+}
+function substSide(m, at, other, s) { if (!s.h) return sideOf(m, at, other, s.id); const o = subs(m, at, other).find(x => !x.h); return o ? -sideOf(m, at, other, o.id) : 0; }
+function cisTransOf(m, b) {
+  if (m.getAtom(b.a).el !== 'C' || m.getAtom(b.b).el !== 'C') return null;
+  const Sa = subs(m, b.a, b.b), Sb = subs(m, b.b, b.a);
+  if (Sa.length !== 2 || Sb.length !== 2) return null;
+  if (cmpNode(Sa[0].br, Sa[1].br) === 0 || cmpNode(Sb[0].br, Sb[1].br) === 0) return null; // no geometrical isomerism
+  for (const x of Sa) for (const y of Sb) if (cmpNode(x.br, y.br) === 0) {
+    const s1 = substSide(m, b.a, b.b, x), s2 = substSide(m, b.b, b.a, y); if (!s1 || !s2) return { d: null };
+    return { d: s1 === s2 ? 'cis' : 'trans' };
+  }
+  return { d: 'n/a' };
+}
+function formulaOf(m, root, from) { // condensed formula of a substituent branch, e.g. CH3, C2H5, C6H5
+  const seen = new Set([from, root]); const st = [root]; const c = {};
+  while (st.length) { const u = st.pop(); const e = m.getAtom(u).el; c[e] = (c[e] || 0) + 1; c.H = (c.H || 0) + m.hcount(u); for (const n of m.nbrs(u)) if (!seen.has(n.id)) { seen.add(n.id); st.push(n.id); } }
+  const sub = n => n > 1 ? String(n).split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('') : '';
+  let s = ''; ['C', 'H'].concat(Object.keys(c).filter(k => k !== 'C' && k !== 'H').sort()).forEach(k => { if (c[k]) s += k + sub(c[k]); });
+  if (s === 'OH' || s === 'HO') return 'OH'; return s;
+}
+function synAntiOf(m, b) {
+  const ea = m.getAtom(b.a).el, eb = m.getAtom(b.b).el;
+  if (ea === 'N' && eb === 'N') {
+    const x = m.nbrs(b.a).find(n => n.id !== b.b), y = m.nbrs(b.b).find(n => n.id !== b.a); if (!x || !y) return null;
+    const s1 = sideOf(m, b.a, b.b, x.id), s2 = sideOf(m, b.b, b.a, y.id); if (!s1 || !s2) return { d: null };
+    return { d: s1 === s2 ? 'syn' : 'anti' };
+  }
+  if (!((ea === 'C' && eb === 'N') || (ea === 'N' && eb === 'C'))) return null;
+  const c = ea === 'C' ? b.a : b.b, n = c === b.a ? b.b : b.a;
+  const x = m.nbrs(n).find(k => k.id !== c); if (!x) return null;
+  const sx = sideOf(m, n, c, x.id); const S = subs(m, c, n); if (S.length !== 2) return null;
+  if (cmpNode(S[0].br, S[1].br) === 0) return null;
+  const xl = formulaOf(m, x.id, n);
+  const hs = S.find(s => s.h);
+  if (hs) { const sh = substSide(m, c, n, hs); if (!sx || !sh) return { d: null }; return { d: sh === sx ? 'syn' : 'anti', ald: true, x: xl }; }
+  const same = S.find(s => substSide(m, c, n, s) === sx); if (!same || !sx) return { d: null };
+  return { d: 'syn', to: formulaOf(m, same.id, c), x: xl };
+}
+
+/* ---- ring cis/trans from wedges ---- */
+function ringCisTrans(m) {
+  const out = []; const ri = OL.ringInfo(m); const ar = OL.rxn ? OL.rxn.aromSet(m) : new Set();
+  for (const r of OL.smallRings(m, ri)) {
+    if (r.every(a => ar.has(a))) continue;
+    const marked = [];
+    for (const a of r) {
+      const ex = m.nbrs(a).filter(n => !r.includes(n.id));
+      if (ex.length !== 1 || m.hcount(a) !== 1) continue;
+      const z = zOf(m, a, ex[0].id); if (z) marked.push({ a, z });
+    }
+    if (marked.length === 2) { let cx = 0, cy = 0; r.forEach(a => { const A = m.getAtom(a); cx += A.x; cy += A.y; }); out.push({ ring: r, atoms: marked.map(x => x.a), d: marked[0].z === marked[1].z ? 'cis' : 'trans', x: cx / r.length, y: cy / r.length }); }
+  }
+  return out;
+}
+
+/* ---- full analysis ---- */
+function analyse(m) {
+  const res = { centres: [], dbs: [], rings: [] };
+  for (const a of m.atoms) { const r = rsOf(m, a.id); if (r) res.centres.push({ id: a.id, d: r.d }); }
+  for (const b of dbCandidates(m)) {
+    const ez = ezOf(m, b), ct = cisTransOf(m, b), sa = synAntiOf(m, b);
+    if (ez || ct || sa) res.dbs.push({ b, ez: ez && ez.d, ct: ct && ct.d, sa });
+  }
+  res.rings = ringCisTrans(m);
+  res.nStereo = res.centres.length + res.dbs.filter(x => x.ez !== undefined && x.ez !== null || (x.ez === null && x.sa)).length;
+  res.stereoDB = res.dbs.filter(x => x.ez !== undefined).length;
+  return res;
+}
+
+/* stereo labels for the renderer */
+function labels(m, an, show) {
+  const L = [];
+  for (const db of an.dbs) {
+    let t = null;
+    if (show.ez && db.ez) t = db.ez;
+    if (show.ct && db.ct && db.ct !== 'n/a') t = (t ? t + ' · ' : '') + db.ct;
+    if (show.sa && db.sa && db.sa.d) t = (t ? t + ' · ' : '') + (db.sa.to ? `${db.sa.x} syn to ${db.sa.to}` : db.sa.d);
+    if (!t) continue;
+    const A = m.getAtom(db.b.a), B = m.getAtom(db.b.b); const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l;
+    let sc = 0; m.atoms.forEach(o => sc += Math.sign((o.x - mx) * nx + (o.y - my) * ny)); if (sc > 0) { nx = -nx; ny = -ny; }
+    L.push({ x: mx + nx * 0.62, y: my + ny * 0.62, t });
+  }
+  if (show.rs) for (const c of an.centres) {
+    const A = m.getAtom(c.id); const ns = m.nbrs(c.id).map(n => m.getAtom(n.id));
+    let dx = 0, dy = 0; ns.forEach(n => { const l = Math.hypot(n.x - A.x, n.y - A.y) || 1; dx += (n.x - A.x) / l; dy += (n.y - A.y) / l; });
+    const l = Math.hypot(dx, dy) || 1; L.push({ x: A.x - dx / l * 0.62, y: A.y - dy / l * 0.62, t: c.d ? c.d : '*', rs: true });
+  }
+  if (show.ct) for (const r of an.rings) L.push({ x: r.x, y: r.y, t: r.d });
+  return L;
+}
+
+/* stereodescriptor prefix for a name */
+function stereoName(m, res, an, show) {
+  if (!res || res.error || !res.name) return res && res.name;
+  let num = res.numbering || {}; const parts = [];
+  // when several numberings give the same name, CIP convention: Z before E and R before S take the lower locants
+  const alts = [num].concat(res.numberingAlts || []);
+  if (alts.length > 1 && (show.rs || show.ez)) {
+    const key = N => { const L = [];
+      if (show.rs) an.centres.forEach(c => { if (c.d && typeof N[c.id] === 'number') L.push([N[c.id], c.d === 'R' ? 0 : 1]); });
+      if (show.ez) an.dbs.forEach(d => { if (d.ez && typeof N[d.b.a] === 'number' && typeof N[d.b.b] === 'number') L.push([Math.min(N[d.b.a], N[d.b.b]), d.ez === 'Z' ? 0 : 1]); });
+      return L.sort((x, y) => x[0] - y[0]).map(x => x[1]).join(''); };
+    num = alts.reduce((best, N) => key(N) < key(best) ? N : best, num);
+  }
+  const locOf = id => { const v = num[id]; return typeof v === 'number' ? v : null; };
+  if (show.rs) for (const c of an.centres) if (c.d) parts.push({ loc: locOf(c.id), d: c.d });
+  if (show.ez) for (const db of an.dbs) if (db.ez) { const la = locOf(db.b.a), lb = locOf(db.b.b); parts.push({ loc: la != null && lb != null ? Math.min(la, lb) : null, d: db.ez }); }
+  let pre = '';
+  if (parts.length) {
+    const withLoc = parts.filter(p => p.loc != null).sort((a, b) => a.loc - b.loc);
+    const noLoc = parts.filter(p => p.loc == null);
+    if (parts.length === 1) pre = '(' + parts[0].d + ')-';
+    else pre = '(' + withLoc.map(p => p.loc + p.d).concat(noLoc.map(p => p.d)).join(',') + ')-';
+  }
+  if (show.ct) {
+    const cts = an.dbs.filter(d => d.ct === 'cis' || d.ct === 'trans').map(d => d.ct).concat(an.rings.map(r => r.d));
+    if (cts.length === 1 && !pre) pre = cts[0] + '-';
+  }
+  if (show.sa) { const sas = an.dbs.filter(d => d.sa && d.sa.d); if (sas.length === 1 && !pre && (sas[0].sa.ald || !sas[0].sa.to)) pre = sas[0].sa.d + '-'; }
+  return pre + res.name;
+}
+
+/* ---- apply SMILES stereo after layout ---- */
+function reflectSide(m, keep, move) { // reflect everything on `move`'s side of bond keep–move across the line through them
+  const A = m.getAtom(keep), B = m.getAtom(move);
+  const seen = new Set([keep, move]); const st = [move]; const side = [];
+  while (st.length) { const u = st.pop(); for (const n of m.nbrs(u)) { if (seen.has(n.id)) continue; if (n.id === keep) return false; seen.add(n.id); st.push(n.id); side.push(n.id); } }
+  if (side.some(id => m.nbrs(id).some(n => n.id === keep))) return false;
+  const dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy || 1;
+  for (const id of side) { const P = m.getAtom(id); const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / L2; const fx = A.x + t * dx, fy = A.y + t * dy; P.x = 2 * fx - P.x; P.y = 2 * fy - P.y; }
+  return true;
+}
+function setDoubleBond(m, b, x, y, trans) { // make substituent x (on b.a) and y (on b.b) cis/trans
+  const s1 = sideOf(m, b.a, b.b, x), s2 = sideOf(m, b.b, b.a, y);
+  if (!s1 || !s2) return;
+  if ((s1 !== s2) === trans) return;
+  if (!reflectSide(m, b.a, b.b)) reflectSide(m, b.b, b.a);
+}
+function chiralSignFromOrder(m, c, order) { // >0 means @@ (clockwise) arrangement in current drawing
+  const list = order.map(x => x === 'H' ? { h: true } : { id: x });
+  const vs = neighbourVectors(m, c, list);
+  return det3(sub3(vs[1], vs[0]), sub3(vs[2], vs[0]), sub3(vs[3], vs[0]));
+}
+function applySpec(m) {
+  const sp = m.stereoSpec; if (!sp) return m;
+  // double bonds
+  const byAtom = {}; sp.dirs.forEach(d => { (byAtom[d.a] = byAtom[d.a] || []).push(d); (byAtom[d.b] = byAtom[d.b] || []).push(d); });
+  const flip = d => d === '/' ? '\\' : '/';
+  for (const b of m.bonds) {
+    if (b.o !== 2) continue;
+    const da = (byAtom[b.a] || []).find(d => d.a !== b.b && d.b !== b.b), db = (byAtom[b.b] || []).find(d => d.a !== b.a && d.b !== b.a);
+    if (!da || !db) continue;
+    const x = da.a === b.a ? da.b : da.a, y = db.a === b.b ? db.b : db.a;
+    const d1 = da.b === b.a ? da.d : flip(da.d); const d2 = db.a === b.b ? db.d : flip(db.d);
+    setDoubleBond(m, b, x, y, d1 === d2);
+  }
+  // chirality → wedge
+  for (const ch of sp.chiral) {
+    const c = ch.id; const order = ch.order.filter(x => typeof x !== 'object');
+    if (order.length + (order.includes('H') ? 0 : m.hcount(c)) !== 4) continue;
+    const full = order.length === 4 ? order : order.concat(['H']);
+    const cands = m.nbrs(c).filter(n => n.o === 1 && !m.getBond(c, n.id).st).sort((p, q) => m.degree(p.id) - m.degree(q.id));
+    const ringB = new Set(OL.ringInfo(m).ringBonds); const pick = cands.find(n => !ringB.has(m.getBond(c, n.id))) || cands[0];
+    if (!pick) continue;
+    const b = m.getBond(c, pick.id); b.st = 'w'; b.from = c;
+    const sign = chiralSignFromOrder(m, c, full);
+    if ((sign > 0) !== ch.cw) b.st = 'h';
+  }
+  delete m.stereoSpec; return m;
+}
+
+/* keep stereo through a re-layout */
+function snapshot(m) {
+  const rs = {}; for (const a of m.atoms) { const r = rsOf(m, a.id); if (r && r.d) rs[a.id] = r.d; }
+  const db = []; for (const b of dbCandidates(m)) { const x = subs(m, b.a, b.b).find(s => !s.h), y = subs(m, b.b, b.a).find(s => !s.h); if (x && y) { const s1 = sideOf(m, b.a, b.b, x.id), s2 = sideOf(m, b.b, b.a, y.id); if (s1 && s2) db.push({ a: b.a, b: b.b, x: x.id, y: y.id, trans: s1 !== s2 }); } }
+  return { rs, db };
+}
+function restore(m, snap) {
+  for (const d of snap.db) { const b = m.getBond(d.a, d.b); if (b && b.o === 2 && m.getAtom(d.x) && m.getAtom(d.y)) setDoubleBond(m, b, d.x, d.y, d.trans); }
+  for (const id in snap.rs) { const r = rsOf(m, +id); if (r && r.d && r.d !== snap.rs[id]) m.nbrs(+id).forEach(n => { const b = m.getBond(+id, n.id); if (b.st) b.st = b.st === 'w' ? 'h' : 'w'; }); }
+}
+function layoutKeep(m) { const s = snapshot(m); OL.layout(m); restore(m, s); return m; }
+
+OL.stereo = { cmpNode, branch, subs, isStereocentre, rsOf, ezOf, cisTransOf, synAntiOf, analyse, labels, stereoName, applySpec, layoutKeep, snapshot, restore, neighbourVectors, det3, sub3, ZN };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* ===== 3D geometry: explicit H + VSEPR-based distance-geometry relaxation ===== */
 (function (G) {
 'use strict';
@@ -2977,6 +3843,8 @@ function embedOnce(mol, opts) {
     const a = A[i];
     if (a.el !== 'H') { pos[3 * i] = a.x * 1.45; pos[3 * i + 1] = -a.y * 1.45; pos[3 * i + 2] = (rnd() - 0.5) * (opts.zNoise || 0.6); }
   }
+  // wedges/hashes set the starting depth so the drawn configuration is the one that relaxes
+  m.bonds.forEach(b => { if (!b.st) return; const from = b.from === b.b ? b.b : b.a, to = from === b.a ? b.b : b.a; pos[3 * idx[to] + 2] = pos[3 * idx[from] + 2] + (b.st === 'w' ? 1.3 : -1.3); });
   for (let i = 0; i < n; i++) if (A[i].el === 'H') {
     const p = nb[i][0]; const v = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5];
     // away from the parent's heavy neighbours
@@ -3025,9 +3893,33 @@ function embedOnce(mol, opts) {
   let cx = 0, cy = 0, cz = 0; for (let i = 0; i < n; i++) { cx += pos[3 * i]; cy += pos[3 * i + 1]; cz += pos[3 * i + 2]; }
   cx /= n; cy /= n; cz /= n;
   const atoms = A.map((a, i) => ({ id: a.id, el: a.el, x: pos[3 * i] - cx, y: pos[3 * i + 1] - cy, z: pos[3 * i + 2] - cz, hyb: hyb[i], ideal: hyb[i] === 's' ? null : idealAngle(m, a.id, hyb[i]), nb: nb[i] }));
-  return { atoms, bonds, energy };
+  return { atoms, bonds, energy, idx };
+}
+function chiralMismatch(mol, g) {
+  if (!OL.stereo) return 0; let bad = 0;
+  for (const a of mol.atoms) {
+    const r = OL.stereo.rsOf(mol, a.id); if (!r || !r.d) continue;
+    const S = OL.stereo.isStereocentre(mol, a.id); const c = g.idx[a.id]; const C = g.atoms[c];
+    const hs = C.nb.filter(j => g.atoms[j].el === 'H' && !mol.getAtom(g.atoms[j].id));
+    const vs = S.map(x => { const j = x.h ? hs[0] : g.idx[x.id]; const P = g.atoms[j]; return [P.x - C.x, P.y - C.y, P.z - C.z]; });
+    const D = OL.stereo.det3(OL.stereo.sub3(vs[0], vs[3]), OL.stereo.sub3(vs[1], vs[3]), OL.stereo.sub3(vs[2], vs[3]));
+    if ((D < 0 ? 'R' : 'S') !== r.d) bad++;
+  }
+  return bad;
 }
 function embed(mol, opts) {
+  let best = null;
+  for (let t = 0; t < 6; t++) {
+    const g = embedCage(mol, Object.assign({}, opts, t ? { seed: 101 + t * 53 } : {}));
+    let bad = chiralMismatch(mol, g);
+    if (bad) { g.atoms.forEach(a => a.z = -a.z); const b2 = chiralMismatch(mol, g); if (b2 < bad) bad = b2; else g.atoms.forEach(a => a.z = -a.z); }
+    g.chiralBad = bad;
+    if (!best || bad < best.chiralBad) best = g;
+    if (!bad) break;
+  }
+  return best;
+}
+function embedCage(mol, opts) {
   const ri = OL.ringInfo(mol); const cage = ri.systems.some(s => s.nRings >= 2 && !s.atoms.every(a => mol.nbrs(a).some(n => n.o === 2)));
   if (!cage) return embedOnce(mol, opts);
   let best = null;
@@ -3217,6 +4109,8 @@ const ICON = {
   b1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/></svg>',
   b2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 16.5l13-13M7.5 20.5l13-13"/></svg>',
   b3: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 14.5l12-12M5 19L19 5M9.5 21.5l12-12"/></svg>',
+  wedge: '<svg viewBox="0 0 24 24"><path d="M4 19L19 4.5l1.5 1.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  hash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 17.5l.8.8M8.7 14.3l1.9 1.9M11.4 11.1l3 3M14.1 7.9l4 4"/></svg>',
   bridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M5 19c0-8 14-8 14 0"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="19" r="1.6" fill="currentColor"/></svg>',
   chain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15l5-6 5 6 5-6 5 6"/></svg>',
   erase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h12"/><path d="M5 15l9-9 5 5-8 8H8z"/><path d="M10 10l5 5"/></svg>',
@@ -3238,7 +4132,7 @@ const ICON = {
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="18" height="18"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 function show3D(m, name) { const r = OL.view3d.open(m, name); if (r && r.error) toast(r.error); }
-function molFrom(smi) { const m = OL.parseSMILES(smi); OL.layout(m); return m; }
+function molFrom(smi) { const m = OL.parseSMILES(smi); const sp = m.stereoSpec; OL.layout(m); if (sp && OL.stereo) { m.stereoSpec = sp; OL.stereo.applySpec(m); } return m; }
 function svgOf(m, opts) { return OL.renderMol(m, Object.assign({ pad: 0.8, minW: 6.5, minH: 4.2 }, opts || {})); }
 function numberedSvg(m, res, opts) {
   const o = Object.assign({}, opts || {});
@@ -3252,6 +4146,7 @@ let current = null;
 function go(h) { if (location.hash !== h) location.hash = h; else route(); }
 function route() {
   const parts = (location.hash || '').replace(/^#\/?/, '').split(/[-\/]/);
+  const ALIAS = { rulebook: 'theory', namezone: 'problems' }; if (ALIAS[parts[0]]) parts[0] = ALIAS[parts[0]];
   const v = parts[0] || 'home';
   if (current && views[current] && views[current].leave) views[current].leave();
   current = views[v] ? v : 'home';
@@ -3280,8 +4175,8 @@ views.home = {
       <div class="hero-art">${svgOf(hero, { pad: 1 })}</div></section>
       <div class="cards">
         <button class="card" data-to="builder"><div class="art">${svgOf(b1, { pad: 1 })}</div><h3>Builder Engine</h3><p>Draw any compound atom by atom, get its IUPAC name instantly, then react it with 50+ JEE reagents.</p><span class="go">Open builder ${ICON.arrow.replace('<svg', '<svg width="16" height="16"')}</span></button>
-        <button class="card" data-to="rulebook"><div class="art">${numberedSvg(r1, n1, { pad: 1 })}</div><h3>Rulebook</h3><p>Detailed IUPAC rules for JEE Advanced with worked structures and every point of confusion called out.</p><span class="go">Read the rules ${ICON.arrow.replace('<svg', '<svg width="16" height="16"')}</span></button>
-        <button class="card" data-to="namezone"><div class="art">${svgOf(q1, { pad: 1 })}</div><h3>Name Zone</h3><p>Quiz yourself on nomenclature: pick topics and difficulty, answer by choice or by typing, learn from every mistake.</p><span class="go">Start a quiz ${ICON.arrow.replace('<svg', '<svg width="16" height="16"')}</span></button>
+        <button class="card" data-to="theory"><div class="art">${numberedSvg(r1, n1, { pad: 1 })}</div><h3>Theory</h3><p>IUPAC nomenclature and isomerism for JEE, in depth — worked structures, diagrams and every point of confusion called out.</p><span class="go">Read the theory ${ICON.arrow.replace('<svg', '<svg width="16" height="16"')}</span></button>
+        <button class="card" data-to="problems"><div class="art">${svgOf(q1, { pad: 1 })}</div><h3>Problem Zone</h3><p>Quiz yourself on nomenclature: pick topics and difficulty, answer by choice or by typing, learn from every mistake.</p><span class="go">Start a quiz ${ICON.arrow.replace('<svg', '<svg width="16" height="16"')}</span></button>
       </div>
       <div class="foot"><span>Nomenclature follows the IUPAC 1979/1993 recommendations used by NCERT & JEE.</span><span>Light / dark theme in the top-right.</span></div></div>`;
     $$('.card').forEach(c => c.onclick = () => go('#' + c.dataset.to));
@@ -3290,7 +4185,7 @@ views.home = {
 
 /* ---------------- BUILDER ---------------- */
 const B = {
-  mol: null, undo: [], redo: [], tool: 'draw', el: 'C', bo: 1, hover: null, tpl: null, showNum: true, showC: false, view: { cx: 0, cy: 0, s: 46 },
+  mol: null, undo: [], redo: [], tool: 'draw', el: 'C', bo: 1, hover: null, st: store.get('stereoShow', { ct: false, ez: false, sa: false, rs: false }), tpl: null, showNum: true, showC: false, view: { cx: 0, cy: 0, s: 46 },
   pick: null, last: null, hist: [], onlyApp: true, q: ''
 };
 (function initB() {
@@ -3324,7 +4219,9 @@ views.builder = {
         <button class="tb" data-tool="draw" data-bo="2" data-tip="Double bond — click a bond or atom, or drag (key 2)">${ICON.b2}</button>
         <button class="tb" data-tool="draw" data-bo="3" data-tip="Triple bond — click a bond or atom, or drag (key 3)">${ICON.b3}</button>
         <button class="tb" data-tool="chain" data-tip="Carbon chain — drag to draw a zig-zag chain">${ICON.chain}</button>
-        <button class="tb" data-tool="bridge" data-tip="Bridge — click two atoms, then choose 0–3 bridging carbons (bicyclo / tricyclo)">${ICON.bridge}</button>
+        <button class="tb" data-tool="bridge" data-tip="Bridge — click two atoms, then choose −1 (merge → spiro) or 0–3 bridging carbons">${ICON.bridge}</button>
+        <button class="tb" data-tool="wedge" data-tip="Wedge bond (towards you) — click a bond (again to flip, third time to clear) or an atom (key W)">${ICON.wedge}</button>
+        <button class="tb" data-tool="hash" data-tip="Dashed bond (away from you) — click a bond or an atom (key H)">${ICON.hash}</button>
         <button class="tb" data-tool="erase" data-tip="Eraser — click or drag over atoms and bonds (right-click also erases)">${ICON.erase}</button>
         <button class="tb" data-tool="move" data-tip="Move atoms / pan">${ICON.move}</button>
         <span class="sep"></span><span class="lab">Atoms</span>${elBtns}
@@ -3332,10 +4229,11 @@ views.builder = {
         <span class="sep"></span><span class="lab">Groups</span>${grpBtns}
       </aside>
       <div class="stage">
-        <div class="namebar"><div class="lbl">IUPAC name</div><div class="nm" id="bName"></div><div class="alts" id="bAlts"></div><div class="meta" id="bMeta"></div></div>
+        <div class="namebar"><div class="lbl">IUPAC name</div><div class="nm" id="bName"></div><div class="alts" id="bAlts"></div><div class="meta" id="bMeta"></div>
+          <div class="stbar"><span class="lbl2">Show</span><button class="chipbtn" data-st="ct" title="cis / trans for alkenes and disubstituted rings (needs wedges on ring substituents)">cis / trans</button><button class="chipbtn" data-st="ez" title="E / Z by CIP priorities">E / Z</button><button class="chipbtn" data-st="sa" title="syn / anti for oximes (C=N–OH) and azo compounds (N=N)">syn / anti</button><button class="chipbtn" data-st="rs" title="R / S at stereocentres — draw a wedge or dash bond to fix the configuration; * marks an unassigned stereocentre">R / S</button><span class="stinfo" id="stInfo"></span></div></div>
         <div class="canvas-wrap" id="cwrap"><div id="canvas"></div><div class="empty-hint hide" id="bEmpty"><div><b>Start drawing</b>Click anywhere to place a carbon, then click it to grow a chain.<br>Or load an example below.</div></div>
           <div class="kbhint">Hover an atom or bond: <b>1 2 3</b> bond order · <b>C N O</b> element · <b>Del</b> erase · right-click erases</div>
-          <div class="pickbar hide" id="bridgebar"><span id="bridgeTxt">Bridge between the two atoms:</span><button class="btn sm" data-bk="0">Bond (0)</button><button class="btn sm" data-bk="1">1 C</button><button class="btn sm" data-bk="2">2 C</button><button class="btn sm" data-bk="3">3 C</button><button class="btn sm ghost" id="bridgeCancel">Cancel</button></div>
+          <div class="pickbar hide" id="bridgebar"><span id="bridgeTxt">Join the two atoms:</span><button class="btn sm" data-bk="-1" title="Merge the two carbons into one atom (spiro centre)">−1 (merge)</button><button class="btn sm" data-bk="0">Bond (0)</button><button class="btn sm" data-bk="1">1 C</button><button class="btn sm" data-bk="2">2 C</button><button class="btn sm" data-bk="3">3 C</button><button class="btn sm ghost" id="bridgeCancel">Cancel</button></div>
           <div class="pickbar hide" id="pickbar"><span id="pickTxt"></span><button class="btn sm" id="pickCancel">Cancel</button></div>
           <div class="floatbar">
             <div class="fgroup"><button class="btn sm" id="bUndo" title="Undo (Ctrl+Z)">${ICON.undo}</button><button class="btn sm" id="bRedo" title="Redo (Ctrl+Y)">${ICON.redo}</button><button class="btn sm" id="bClean" title="Tidy layout">${ICON.clean} Clean</button><button class="btn sm" id="bClear" title="Clear canvas">${ICON.trash}</button></div>
@@ -3358,7 +4256,8 @@ views.builder = {
     $$('[data-ring]').forEach(b => b.onclick = () => { const t = { type: 'ring', n: +b.dataset.ring, arom: !!b.dataset.arom }; B.tpl = sameTpl(t) ? null : t; B.tool = 'draw'; bTools(); });
     $$('[data-grp]').forEach(b => b.onclick = () => { const t = { type: 'grp', g: b.dataset.grp }; B.tpl = sameTpl(t) ? null : t; B.tool = 'draw'; bTools(); });
     $('#bUndo').onclick = bUndo; $('#bRedo').onclick = bRedo;
-    $('#bClean').onclick = () => { const m = B.mol.clone(); OL.layout(m); setMol(m, { fit: true }); };
+    $$('[data-st]').forEach(b => b.onclick = () => { B.st[b.dataset.st] = !B.st[b.dataset.st]; store.set('stereoShow', B.st); bRender(); });
+    $('#bClean').onclick = () => { const m = B.mol.clone(); OL.stereo.layoutKeep(m); setMol(m, { fit: true }); };
     $('#bClear').onclick = () => { setMol(new OL.Mol()); B.last = null; B.hist = []; };
     $('#bNum').onclick = () => { B.showNum = !B.showNum; bRender(); };
     $('#bC').onclick = () => { B.showC = !B.showC; bRender(); };
@@ -3442,6 +4341,9 @@ function bRender() {
   const opts = { viewBox: vb, interactive: true, showC: B.showC };
   if (B.showNum && res && !res.error && res.numbering) { opts.numbering = res.numbering; opts.parent = new Set(res.parentAtoms); }
   if (B.pick) opts.sites = B.pick.sites;
+  let an = null; try { an = m.atoms.length ? OL.stereo.analyse(m) : null; } catch (e) { an = null; }
+  const anyShow = B.st.ct || B.st.ez || B.st.sa || B.st.rs;
+  if (an && anyShow) opts.stereoLabels = OL.stereo.labels(m, an, B.st);
   if (B.bridge) opts.selected = new Set(B.bridge.filter(x => x != null));
   const bb = $('#bridgebar'); if (bb) { bb.classList.toggle('hide', !(B.bridge && B.bridge.length === 2)); }
   el.innerHTML = OL.renderMol(m, opts);
@@ -3449,11 +4351,16 @@ function bRender() {
   const nm = $('#bName');
   if (!m.atoms.length) { nm.textContent = '—'; nm.className = 'nm err'; $('#bAlts').textContent = ''; $('#bMeta').innerHTML = ''; }
   else if (!res || res.error) { nm.textContent = res ? res.error : 'Cannot name this structure'; nm.className = 'nm err'; $('#bAlts').textContent = ''; }
-  else { nm.textContent = res.name; nm.className = 'nm'; $('#bAlts').innerHTML = res.alts && res.alts.length ? 'Also accepted: ' + res.alts.slice(0, 3).map(esc).join(' · ') : ''; }
+  else { nm.textContent = an && anyShow ? OL.stereo.stereoName(m, res, an, B.st) : res.name; nm.className = 'nm'; $('#bAlts').innerHTML = res.alts && res.alts.length ? 'Also accepted: ' + res.alts.slice(0, 3).map(esc).join(' · ') : ''; }
   if (m.atoms.length) {
     const bad = m.atoms.some(a => m.overValent(a.id));
     $('#bMeta').innerHTML = `<span><b>${m.formulaHTML()}</b></span><span>M = <b>${m.mass().toFixed(2)}</b> g mol⁻¹</span><span>DoU <b>${m.dou()}</b></span>${bad ? '<span style="color:var(--bad)">⚠ valency exceeded</span>' : ''}<span class="chips">${fgChips(m)}</span>`;
   }
+  $$('[data-st]').forEach(b => b.classList.toggle('on', !!B.st[b.dataset.st]));
+  const si = $('#stInfo');
+  if (si) { if (an && (an.centres.length || an.dbs.some(d => d.ez !== undefined && d.ez !== null || d.ez === null))) { const nC = an.centres.length, nD = an.dbs.filter(d => d.ez !== undefined).length; const n = nC + nD;
+      si.innerHTML = `${nC} stereocentre${nC === 1 ? '' : 's'} · ${nD} stereogenic double bond${nD === 1 ? '' : 's'} · up to <b>2<sup>${n}</sup> = ${2 ** n}</b> stereoisomers${nC >= 2 ? ' (fewer if a meso form exists)' : ''}`; }
+    else si.textContent = m.atoms.length ? 'No stereoisomerism' : ''; }
   $('#bNum').classList.toggle('on', B.showNum); $('#bC').classList.toggle('on', B.showC);
   $('#bUndo').disabled = !B.undo.length; $('#bRedo').disabled = !B.redo.length;
   const pb = $('#pickbar'); pb.classList.toggle('hide', !B.pick); if (B.pick) $('#pickTxt').innerHTML = `Choose where <b>${esc(B.pick.rx.reagent)}</b> reacts — tap a highlighted site`;
@@ -3537,6 +4444,17 @@ function spiroRing(m, n, arom, at) {
 function makeBridge(k) {
   if (!B.bridge || B.bridge.length !== 2) return;
   const [a, b] = B.bridge; const m = B.mol.clone(); B.bridge = null;
+  if (k === -1) { // merge b into a → spiro centre
+    const A = m.getAtom(a), Bt = m.getAtom(b);
+    if (A.el !== 'C' || Bt.el !== 'C') { toast('Only two carbon atoms can be merged'); bRender(); return; }
+    if (m.getBond(a, b)) { toast('Those atoms are bonded — merging them would delete the bond, not make a spiro centre'); bRender(); return; }
+    const nbA = new Set(m.nbrs(a).map(n => n.id)); const nbB = m.nbrs(b);
+    if (nbB.some(n => nbA.has(n.id))) { toast('They share a neighbour — merging would create a double connection'); bRender(); return; }
+    if (m.bsum(a) + m.bsum(b) > 4) { toast('Merged carbon would have ' + (m.bsum(a) + m.bsum(b)) + ' bonds — a carbon can have at most 4'); bRender(); return; }
+    nbB.forEach(n => { const bd = m.getBond(b, n.id); const nb = m.addBond(a, n.id, n.o); if (bd.st) { nb.st = bd.st; nb.from = bd.from === b ? a : bd.from; } });
+    A.x = (A.x + Bt.x) / 2; A.y = (A.y + Bt.y) / 2; m.removeAtom(b);
+    OL.stereo.layoutKeep(m); setMol(m, { fit: true }); return;
+  }
   if (m.hcount(a) < 1 || m.hcount(b) < 1) { toast('Both atoms need a free valence for a bridge'); bRender(); return; }
   if (k === 0) { if (m.getBond(a, b)) { toast('Those atoms are already bonded'); bRender(); return; } m.addBond(a, b, 1); setMol(m); return; }
   const A = m.getAtom(a), C = m.getAtom(b); let cx = 0, cy = 0; m.atoms.forEach(x => { cx += x.x; cy += x.y; }); cx /= m.atoms.length; cy /= m.atoms.length;
@@ -3576,7 +4494,7 @@ function chainPts(x, y, p, startAtom) { // zig-zag carbon chain following the dr
   return pts;
 }
 function setOrder(m, b, o) { // set bond order, respecting valency
-  const old = b.o; if (old === o && o > 1) o = 1; b.o = o;
+  const old = b.o; if (old === o && o > 1) o = 1; b.o = o; if (o > 1) { delete b.st; delete b.from; }
   if (m.overValent(b.a) || m.overValent(b.b)) { b.o = old; toast(o === 3 ? 'A triple bond needs two free valencies on both atoms' : 'Valency would be exceeded'); return false; }
   return b.o !== old;
 }
@@ -3635,7 +4553,7 @@ function bindCanvas() {
       g.innerHTML = `<path class="ghost" d="${d}"/>${pts.map(q => `<circle class="ghost-dot" cx="${q[0]}" cy="${q[1]}" r="0.09"/>`).join('')}<text class="ghost-lbl" x="${last[0] + 0.3}" y="${last[1] - 0.3}">${pts.length + (a ? 0 : 1)} C</text>`;
       return;
     }
-    if (B.tool === 'draw') { const t = snapEnd(sx, sy, p); g.innerHTML = bondLines(sx, sy, t.x, t.y, B.bo) + `<circle class="ghost-dot" cx="${t.x}" cy="${t.y}" r="0.12"/>`; }
+    if (B.tool === 'draw' || B.tool === 'wedge' || B.tool === 'hash') { const t = snapEnd(sx, sy, p); g.innerHTML = bondLines(sx, sy, t.x, t.y, B.bo) + `<circle class="ghost-dot" cx="${t.x}" cy="${t.y}" r="0.12"/>`; }
   };
   el.onpointerleave = () => { if (!drag) B.hover = null; };
   el.onpointerup = e => {
@@ -3660,6 +4578,15 @@ function bindCanvas() {
       }
       else { let at = h.atom ? h.atom.id : null; if (at == null) at = m.addAtom('C', p[0], p[1]); if (m.hcount(at) < 1) { toast('That atom has no free valence'); return; } OL.rxn.addGroup(m, at, B.tpl.g); }
       setMol(m); return;
+    }
+    if (B.tool === 'wedge' || B.tool === 'hash') {
+      const type = B.tool === 'wedge' ? 'w' : 'h';
+      if (!d.moved && !h.atom && h.bond) { const b = m.getBond(h.bond.a, h.bond.b); if (stereoClick(m, b, type)) setMol(m); return; }
+      let a = h.atom ? h.atom.id : null; const sx = h.atom ? h.atom.x : d.p0[0], sy = h.atom ? h.atom.y : d.p0[1];
+      if (a == null) a = m.addAtom('C', sx, sy);
+      const t = d.moved ? snapEnd(sx, sy, p) : null;
+      if (t && t.atom) { if (t.atom.id === a) return; const ex = m.getBond(a, t.atom.id) || (m.hcount(a) && m.hcount(t.atom.id) ? m.addBond(a, t.atom.id, 1) : null); if (!ex) { toast('Valency would be exceeded'); return; } if (ex.o !== 1) { toast('Wedges and dashes are drawn on single bonds'); return; } ex.st = type; ex.from = a; setMol(m); return; }
+      const id = addBonded(m, a, 'C', 1, t || undefined); if (id == null) return; const nb = m.getBond(a, id); nb.st = type; nb.from = a; setMol(m); return;
     }
     if (B.tool === 'chain') {
       let start = h.atom ? h.atom.id : null; const sx = h.atom ? h.atom.x : d.p0[0], sy = h.atom ? h.atom.y : d.p0[1];
@@ -3707,6 +4634,7 @@ function hoverKey(e) { // keyboard shortcuts on the atom/bond under the mouse
     if (hv.bond) { const b = m.getBond(hv.bond[0], hv.bond[1]); if (b && setOrder(m, b, o === b.o && o > 1 ? o : o)) setMol(m); return true; }
     if (hv.atom && m.getAtom(hv.atom)) { if (addBonded(m, hv.atom, 'C', o) != null) setMol(m); return true; }
   }
+  if ((k === 'w' || k === 'h') && hv.bond) { const b = m.getBond(hv.bond[0], hv.bond[1]); if (b && stereoClick(m, b, k)) setMol(m); return true; }
   const EL = { c: 'C', n: 'N', o: 'O', f: 'F', l: 'Cl', b: 'Br', i: 'I' };
   if (hv.atom && EL[k.toLowerCase()] && !e.ctrlKey && !e.metaKey) {
     const a = m.getAtom(hv.atom); if (!a) return false; const old = a.el; const ne = EL[k.toLowerCase()]; a.el = ne;
@@ -3715,8 +4643,17 @@ function hoverKey(e) { // keyboard shortcuts on the atom/bond under the mouse
   }
   return false;
 }
+function stereoClick(m, b, type) {
+  if (b.o !== 1) { toast('Wedges and dashes are drawn on single bonds'); return false; }
+  const score = id => (OL.stereo.isStereocentre(m, id) ? 10 : 0) + m.degree(id);
+  const pref = score(b.a) >= score(b.b) ? b.a : b.b;
+  if (b.st !== type) { b.st = type; b.from = pref; }
+  else if (b.from === pref) b.from = pref === b.a ? b.b : b.a;
+  else { delete b.st; delete b.from; }
+  return true;
+}
 function cycleBond(m, b) {
-  const old = b.o;
+  const old = b.o; delete b.st; delete b.from;
   for (let k = 1; k <= 3; k++) { const o = ((old - 1 + k) % 3) + 1; b.o = o; if (!m.overValent(b.a) && !m.overValent(b.b)) return o !== old; }
   b.o = old; return false;
 }
@@ -3727,34 +4664,43 @@ function ghostTarget(a, p) {
 }
 function openInBuilder(m) { const c = m.clone(); B.last = null; B.hist = []; snapshot(); B.mol = c; bSave(); B.fitNext = true; go('#builder'); }
 
-/* ---------------- RULEBOOK ---------------- */
-views.rulebook = {
+/* ---------------- THEORY ---------------- */
+views.theory = {
   enter(args) {
-    if (!args[0]) return this.landing();
-    if (args[0] === 'iupac') return this.iupac(args[1]);
-    this.landing();
+    const part = OL.RB.parts.find(p => p.id === args[0]);
+    if (!part) return this.landing();
+    return this.chapter(part, args.slice(1).join('-'));
   },
   landing() {
     const m = molFrom('CC(C)CC(C)(C)C'); const r = OL.iupac.name(m);
-    app.innerHTML = `<div class="wrap"><h2 class="page">Rulebook</h2><p class="lead">Reference chapters for organic chemistry, written for JEE Advanced.</p>
-      <div class="parts">${OL.RB.parts.map(p => `<button class="part" data-p="${p.id}"><div class="art">${numberedSvg(m, r, { pad: 0.9 })}</div><span class="pill">${p.count} sections</span><h3>${esc(p.title)}</h3><p>${esc(p.sub)}</p></button>`).join('')}</div></div>`;
-    $$('.part').forEach(b => b.onclick = () => go('#rulebook-' + b.dataset.p));
+    const m2 = molFrom('C[C@@H](O)CC'); const an2 = OL.stereo.analyse(m2);
+    const art = { iupac: numberedSvg(m, r, { pad: 0.9 }), isomerism: svgOf(m2, { pad: 0.9, stereoLabels: OL.stereo.labels(m2, an2, { rs: true }) }) };
+    app.innerHTML = `<div class="wrap"><h2 class="page">Theory</h2><p class="lead">Reference chapters for organic chemistry, written for JEE Main and Advanced.</p>
+      <div class="parts">${OL.RB.parts.map(p => `<button class="part" data-p="${p.id}"><div class="art">${art[p.id] || ''}</div><span class="pill">${p.count} sections</span><h3>${esc(p.title)}</h3><p>${esc(p.sub)}</p></button>`).join('')}</div></div>`;
+    $$('.part').forEach(b => b.onclick = () => go('#theory-' + b.dataset.p));
   },
-  iupac(sec) {
-    const S = OL.RB.iupac;
-    const exHTML = (ex, opt) => ex.map(([sm, n, c, wrong]) => { const m = molFrom(sm); const r = OL.iupac.name(m);
+  chapter(part, sec) {
+    const S = OL.RB[part.id];
+    const exHTML = (ex, opt) => ex.map(([sm, n, c, wrong, flags]) => { const m = molFrom(sm); const r = OL.iupac.name(m);
       const prac = opt && opt.practice;
+      let pic;
+      if (flags) { const show = {}; flags.split(',').forEach(f => show[f.trim()] = true); const an = OL.stereo.analyse(m); pic = svgOf(m, { pad: 0.85, stereoLabels: OL.stereo.labels(m, an, show) }); }
+      else pic = prac ? svgOf(m, { pad: 0.75 }) : numberedSvg(m, r, { pad: 0.75 });
       return `<div class="ex ${opt && opt.small ? 'sm' : ''} ${prac ? 'prac' : ''}"><div class="exbtns"><button class="btn sm ghost v3d" data-smi="${esc(sm)}" data-n="${prac ? '' : esc(n)}" title="View in 3D">${ICON.cube}</button><button class="btn sm ghost open" data-smi="${esc(sm)}" title="Open in Builder">${ICON.arrow}</button></div>
-        <div class="pic">${prac ? svgOf(m, { pad: 0.75 }) : numberedSvg(m, r, { pad: 0.75 })}</div>
+        <div class="pic">${pic}</div>
         ${prac ? `<button class="reveal">Tap to reveal the name</button><div class="ans hide"><div class="n">${esc(n)}</div>${c ? `<div class="c">${esc(c)}</div>` : ''}</div>`
           : `<div class="n"><span class="ok">✓</span> ${esc(n)}</div>${wrong ? `<div class="wr">✗ <s>${esc(wrong)}</s></div>` : ''}${c ? `<div class="c">${esc(c)}</div>` : ''}`}</div>`; }).join('');
     const confHTML = c => typeof c === 'string' ? `<li><div class="ct">${c}</div></li>` : `<li><div class="ct">${c.t}</div>${c.ex && c.ex.length ? `<div class="exgrid sm">${exHTML(c.ex, { small: true })}</div>` : ''}</li>`;
-    app.innerHTML = `<div class="rb"><nav class="toc"><button class="back" id="rbBack">${ICON.back} Rulebook</button><h4>IUPAC Nomenclature</h4>${S.map(s => `<button class="it" data-s="${s.id}">${esc(s.title)}</button>`).join('')}</nav>
-      <article>${S.map(s => `<section class="sec" id="sec-${s.id}"><div class="head"><span class="pill">${esc(s.tag)}</span></div><h2>${esc(s.title)}</h2><div class="prose">${s.body}</div>
+    const qaHTML = qa => `<div class="qagrid">${qa.map(([q, a], i) => `<div class="qa"><div class="q"><b>Q${i + 1}.</b> ${q}</div><button class="reveal">Tap to reveal the answer</button><div class="a hide">${a}</div></div>`).join('')}</div>`;
+    app.innerHTML = `<div class="rb"><nav class="toc"><button class="back" id="rbBack">${ICON.back} Theory</button><h4>${esc(part.title)}</h4>${S.map(s => `<button class="it" data-s="${s.id}">${esc(s.title)}</button>`).join('')}</nav>
+      <article>${S.map(s => `<section class="sec" id="sec-${s.id}"><div class="head"><span class="pill">${esc(s.tag)}</span></div><h2>${esc(s.title)}</h2><div class="prose">${s.body || ''}</div>
         ${s.examples ? `<h3 class="exh">${s.practice ? 'Name these' : 'Worked examples'} <span>${s.examples.length}</span></h3><div class="exgrid">${exHTML(s.examples, { practice: s.practice })}</div>` : ''}
+        ${s.qa ? qaHTML(s.qa) : ''}
         ${s.confusions ? `<div class="confuse"><h4>${ICON.warn} Points of confusion</h4><ol>${s.confusions.map(confHTML).join('')}</ol></div>` : ''}</section>`).join('')}</article></div>`;
+    $$('.dg').forEach(d => d.innerHTML = OL.diagrams.render(d.dataset.dg));
     $$('.ex.prac').forEach(card => card.querySelector('.reveal').onclick = () => { card.querySelector('.reveal').classList.add('hide'); card.querySelector('.ans').classList.remove('hide'); const m = molFrom(card.querySelector('.open').dataset.smi); card.querySelector('.pic').innerHTML = numberedSvg(m, OL.iupac.name(m), { pad: 0.75 }); });
-    $('#rbBack').onclick = () => go('#rulebook');
+    $$('.qa').forEach(card => card.querySelector('.reveal').onclick = () => { card.querySelector('.reveal').classList.add('hide'); card.querySelector('.a').classList.remove('hide'); });
+    $('#rbBack').onclick = () => go('#theory');
     $$('.toc .it').forEach(b => b.onclick = () => $('#sec-' + b.dataset.s).scrollIntoView({ behavior: 'smooth' }));
     $$('.ex .open').forEach(b => b.onclick = () => openInBuilder(molFrom(b.dataset.smi)));
     $$('.ex .v3d').forEach(b => b.onclick = () => show3D(molFrom(b.dataset.smi), b.dataset.n || (b.closest('.ex').querySelector('.ans:not(.hide) .n') || {}).textContent || ''));
@@ -3765,17 +4711,16 @@ views.rulebook = {
   },
   leave() { if (this._spy) window.removeEventListener('scroll', this._spy); this._spy = null; }
 };
-
-/* ---------------- NAME ZONE ---------------- */
+/* ---------------- PROBLEM ZONE ---------------- */
 const Z = store.get('nz', { topics: ['alkane', 'unsat', 'halo', 'alcohol'], diff: 'easy', mode: 'mcq', len: 10 });
 const ZS = store.get('nzStats', { answered: 0, correct: 0, best: 0 });
 let Q = null;
-views.namezone = {
+views.problems = {
   enter() { Q = null; this.setup(); },
   setup() {
     const T = OL.gen.TOPICS;
     const acc = ZS.answered ? Math.round(100 * ZS.correct / ZS.answered) + '%' : '—';
-    app.innerHTML = `<div class="nz"><h2 class="page">Name Zone</h2><p class="lead">Pick your syllabus and difficulty. Every compound is generated fresh and checked against the JEE naming rules.</p>
+    app.innerHTML = `<div class="nz"><h2 class="page">Problem Zone</h2><p class="lead">Nomenclature practice: pick your syllabus and difficulty. Every compound is generated fresh and checked against the JEE naming rules.</p>
       <div class="panel setup"><h4><span>Syllabus</span><span><button class="btn sm ghost" id="tAll">Select all</button><button class="btn sm ghost" id="tNone">Clear</button></span></h4>
       <div class="topics">${T.map(t => `<button class="topic ${Z.topics.includes(t.id) ? 'on' : ''}" data-t="${t.id}"><b>${esc(t.label)}</b><span>${esc(t.sub)}</span></button>`).join('')}</div>
       <div class="row" style="margin-top:22px"><div><h4>Difficulty</h4><div class="seg" id="sDiff">${['easy', 'medium', 'hard'].map(d => `<button data-v="${d}" class="${Z.diff === d ? 'on' : ''}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div></div>
